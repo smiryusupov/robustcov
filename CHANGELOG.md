@@ -2,6 +2,14 @@
 
 ## 0.3.0rc1 (release candidate)
 
+### Behaviour changes
+
+- TylerShape and RegularizedTyler now default to Euclidean spatial-median centring. Restore previous behaviour with `TylerShape(center_method="mean")` or `RegularizedTyler(center_method="mean")`; `assume_centered=True` still bypasses location estimation. The shared alias implementations inherit the default. Spatial median loses general affine equivariance.
+
+- FastMCD now defaults to improved hybrid search and automatic Pison finite-sample correction when eligible. Restore both previous settings with `FastMCD(search="legacy", reweight_calibration="asymptotic")`. The improved search can be retained while disabling Pison with `reweight_calibration="asymptotic"`. No global optimum guarantee.
+
+### Added and fixed
+
 - Stable tier limited to the 17 canonical estimator interfaces exercised in Chapters 5–9 and R2, including identified nested estimators. All other non-experimental exports (including aliases, utility and result classes, and future-chapter classes) are provisional; existing experimental interfaces remain experimental. The chooser lists chapter/study evidence.
 
 - Release candidate version 0.3.0rc1 in project/runtime/API/citation declarations; release rehearsal tests use the same version and reject mismatched tags.
@@ -9,10 +17,6 @@
 - FastMCD now rejects n <= p before calibration with an explicit insufficient-rows diagnostic (including empty complete-case samples).
 
 - Public classes: `StudentTMaximumLikelihood`, `OGK`, `DDC`. Exact t uses local EM/ECME (covariance undefined at df <= 2); OGK and DDC are literature adaptations with external R parity outstanding.
-
-- Breaking default: FastMCD uses the improved hybrid search and automatic Pison finite-sample calibration where eligible; unsupported settings retain asymptotic calibration. `search="legacy"` reproduces the previous search. `reweight_calibration="asymptotic"` isolates calibration. No global optimum or uniform improvement guarantee.
-
-- Breaking default: TylerShape and RegularizedTyler (including named aliases) use Euclidean spatial-median centring. Select `center_method="mean"` for historical results; `assume_centered=True` still bypasses location estimation. Spatial median loses general affine equivariance.
 
 ### Changed
 

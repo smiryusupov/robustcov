@@ -32,8 +32,13 @@ returns or a held-out client sample. No single method wins in every regime.
 Migration from the book snapshot
 --------------------------------
 
+The native angular solver skips exact zero-radius observations; with spatial
+median centring, tied rows at the centre may contribute no directions.
+Check effective directional coverage and convergence; finite output is no
+existence guarantee.
+
 Historical mean-centred Tyler is selected explicitly with ``center_method="mean"``.
-For historical FastMCD search and calibration use ``search="legacy"``; for the
+For historical FastMCD search and calibration use ``search="legacy", reweight_calibration="asymptotic"``; for the
 patched hybrid use ``search="improved", reweight_calibration=None`` (automatic
 Pison calibration where eligible, asymptotic otherwise). Explicit ``n_jobs=1``
 controls native threads; BLAS limits must also be set separately. The book's

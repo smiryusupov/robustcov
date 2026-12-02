@@ -21,3 +21,9 @@ Cellwise regularized covariance
 .. automodule:: robustcov.cellrcov
    :members:
    :show-inheritance:
+
+Detect deviating cells
+----------------------
+
+.. autoclass:: robustcov.DDC
+   :members:

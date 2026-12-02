@@ -170,7 +170,7 @@ def test_unregularized_tyler_rejects_rank_deficient_or_concentrated_data():
 
     concentrated = np.vstack([rng.normal(size=(20, 4)), np.zeros((60, 4))])
     with pytest.raises(ValueError, match="RegularizedTyler"):
-        rc.TylerShape(max_iter=200).fit(concentrated)
+        rc.TylerShape(max_iter=200, center_method="mean").fit(concentrated)
 
     regularized = rc.RegularizedTyler(alpha=0.2, max_iter=200).fit(rank_deficient)
     assert np.all(np.linalg.eigvalsh(regularized.covariance_) > 0.0)

@@ -309,7 +309,8 @@ def test_nested_set_params_updates_detector_estimator():
 def test_fast_mcd_quality_defaults_resolve_at_fit_time():
     rng = np.random.default_rng(19)
     X = rng.normal(size=(80, 3))
-    est = rc.FastMCD()
+    # The historical start budget is tested only in legacy mode.
+    est = rc.FastMCD(search="legacy")
     assert est.n_init is None
     est.set_params(quality="balanced", n_init=12, n_best=3).fit(X)
     assert est.effective_n_init_ == 12

@@ -23,3 +23,13 @@ def test_default_spatial_median_and_legacy_mean(monkeypatch):
     np.testing.assert_allclose(c.shape_,rc.TylerShape(assume_centered=True).fit(X-c.location_).shape_,atol=1e-10)
     np.testing.assert_allclose(c.shape_,rc.TylerShape(center_method='spatial_median').fit(X+10).shape_,atol=1e-6)
     assert rc.RegularizedTyler(center_method='spatial_median').fit(X).center_converged_
+
+
+def test_spatial_median_concentrated_sample_semantics():
+    # A coincident observation has no angular direction. The native solver
+    # skips zero-radius observations, unlike the mean-centred fixture.
+    X=np.vstack([np.random.default_rng(34).normal(size=(20,4)),np.zeros((60,4))])
+    a=rc.TylerShape().fit(X)
+    assert np.array_equal(a.location_,np.zeros(4))
+    assert np.isfinite(a.shape_).all()
+    np.testing.assert_array_equal(a.shape_,rc.TylerShape(center_method="spatial_median").fit(X).shape_)

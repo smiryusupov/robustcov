@@ -459,7 +459,7 @@ METHOD_PROVENANCE: Mapping[str, MethodProvenance] = {
         "Student-t-inspired M-estimation with radial-median standardized weights.",
         ("lange_etal_1989", "maronna_1976"),
         "Regularized complete-fit implementation, convergence diagnostics, stable small-scale behavior, and common estimator API.",
-        "The optional ridge term is a robustcov extension to the unregularized Student-t likelihood updates.",
+        "Radial-median weight standardization and optional ridge are adaptations; use StudentTMaximumLikelihood for exact t likelihood.",
     ),
     "RegularizedCauchy": _entry(
         "RegularizedCauchy", "Heavy-tail covariance", "literature_adaptation",
