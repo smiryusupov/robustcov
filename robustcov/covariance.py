@@ -210,6 +210,10 @@ class FastMCD(BaseRobustCovariance):
         full = self.search == "full_h_only" if self.full_starts is None else bool(self.full_starts)
         ceil = improved if self.ceil_h is None else bool(self.ceil_h)
         params = self._resolved_fit_params()
+        # Check before calibration and before check_array rejects zero/one rows.
+        shape = np.shape(X)
+        if len(shape) == 2 and shape[0] <= shape[1]:
+            raise ValueError(f"insufficient rows for FastMCD: need more rows than features (n={shape[0]}, p={shape[1]})")
         X = check_array(X, allow_nan=self.missing_values == "median")
         trimmed = hybrid and X.shape[1] >= 50 and self.quality == "fast"
         if improved and not trimmed:

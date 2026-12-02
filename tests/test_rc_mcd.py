@@ -42,3 +42,9 @@ def test_pison_correction_and_native_mask():
     np.testing.assert_allclose(f.precision_,np.linalg.inv(f.covariance_),rtol=1e-7,atol=1e-8)
     q=X-f.location_;np.testing.assert_allclose(f.distances_,np.einsum('ij,jk,ik->i',q,f.precision_,q),rtol=1e-7,atol=1e-8)
     with pytest.raises(ValueError):rc.FastMCD(reweight_calibration='pison',reweight_alpha=.9).fit(X)
+
+@pytest.mark.parametrize("n", [0, 1, 3, 4])
+@pytest.mark.parametrize("search", ["legacy", "improved", "full_h_only"])
+def test_insufficient_rows(n, search):
+    with pytest.raises(ValueError, match="insufficient rows"):
+        rc.FastMCD(search=search).fit(np.ones((n, 4)))

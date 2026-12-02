@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- FastMCD now rejects n <= p before calibration with an explicit insufficient-rows diagnostic (including empty complete-case samples).
+
 - Public classes: `StudentTMaximumLikelihood`, `OGK`, `DDC`. Exact t uses local EM/ECME (covariance undefined at df <= 2); OGK and DDC are literature adaptations with external R parity outstanding.
 
 - Breaking default: FastMCD uses the improved hybrid search and automatic Pison finite-sample calibration where eligible; unsupported settings retain asymptotic calibration. `search="legacy"` reproduces the previous search. `reweight_calibration="asymptotic"` isolates calibration. No global optimum or uniform improvement guarantee.
