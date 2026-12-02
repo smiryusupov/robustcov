@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Breaking default: FastMCD uses the improved hybrid search and automatic Pison finite-sample calibration where eligible; unsupported settings retain asymptotic calibration. `search="legacy"` reproduces the previous search. `reweight_calibration="asymptotic"` isolates calibration. No global optimum or uniform improvement guarantee.
+
 - Breaking default: TylerShape and RegularizedTyler (including named aliases) use Euclidean spatial-median centring. Select `center_method="mean"` for historical results; `assume_centered=True` still bypasses location estimation. Spatial median loses general affine equivariance.
 
 ### Changed

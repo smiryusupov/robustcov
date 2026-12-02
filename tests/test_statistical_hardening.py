@@ -82,6 +82,7 @@ def test_fast_mcd_native_solution_matches_numpy_reference():
     reweight_alpha = 0.975
 
     fitted = rc.FastMCD(
+        search="legacy",
         n_init=40,
         n_best=5,
         initial_c_steps=2,

@@ -92,7 +92,8 @@ class FastMCD(BaseRobustCovariance):
     controls the speed/accuracy tradeoff while explicit ``n_init``/``n_best`` values
     remain available for benchmarking.
 
-    ``search="legacy"`` reproduces the historical search. The improved
+    The default ``search="improved"`` reproduces the patched hybrid search.
+    Use ``search="legacy"`` for the historical search and calibration. The improved
     search uses a hybrid of elemental (p+1), full-h and deterministic median
     starts competing after family-specific screening, unregularized C-steps, a ceiling default
     h, and a larger polish pool. No finite random search guarantees the global
