@@ -13,6 +13,7 @@ from ._native import require_native
 from ._estimator import EstimatorMixin
 from ._utils import check_array, mahalanobis_squared, median_impute, radial_kurtosis, robust_radial_scale
 from .parallel import thread_limit
+from ._mcd_finite_sample import pison_factors
 
 
 class ConvergenceWarning(UserWarning):
@@ -91,6 +92,22 @@ class FastMCD(BaseRobustCovariance):
     controls the speed/accuracy tradeoff while explicit ``n_init``/``n_best`` values
     remain available for benchmarking.
 
+    ``search="legacy"`` reproduces the historical search. The improved
+    search uses a hybrid of elemental (p+1), full-h and deterministic median
+    starts competing after family-specific screening, unregularized C-steps, a ceiling default
+    h, and a larger polish pool. No finite random search guarantees the global
+    optimum. Each random family retains up to n_best finalists (the median
+    start competes in the full-h pool); the union is polished. ``search="full_h_only"`` reproduces the v008 proposal for
+    diagnostics. Exact search scores the ML-denominator raw subset covariance;
+    legacy and full-h-only retain the historical h-1 calibration convention.
+    Improved mode uses the Pison et al. analytical finite-sample correction
+    where defined, including an ML-denominator conversion; explicit
+    ``reweight_calibration="asymptotic"`` disables that change. The correction
+    changes the raw distance mask, not the raw subset objective. For p>=50
+    the fast preset uses a trimmed hybrid budget; elemental starts retain the
+    historical count. ``hybrid_full_starts`` overrides the full-h family size.
+    Exact C-steps use vectorizable covariance and triangular-solve kernels.
+
     After fitting, ``c_step_objective_value_`` is the optimized raw subset
     log-determinant before consistency correction, ``raw_objective_value_`` is
     the corrected raw covariance log-determinant, and ``objective_value_`` is
@@ -121,6 +138,12 @@ class FastMCD(BaseRobustCovariance):
         initial_c_steps=None,
         reweight_alpha=0.975,
         n_jobs=None,
+        search="improved",
+        exact_c_steps=None,
+        full_starts=None,
+        ceil_h=None,
+        hybrid_full_starts=None,
+        reweight_calibration=None,
     ):
         super().__init__(assume_centered=False, scale_correction=scale_correction, tail_diagnostics=tail_diagnostics, missing_values=missing_values)
         if quality not in self._QUALITY_PRESETS:
@@ -142,6 +165,12 @@ class FastMCD(BaseRobustCovariance):
         self.missing_values = missing_values
         self.reweight_alpha = reweight_alpha
         self.n_jobs = n_jobs
+        self.search = search
+        self.exact_c_steps = exact_c_steps
+        self.full_starts = full_starts
+        self.ceil_h = ceil_h
+        self.hybrid_full_starts = hybrid_full_starts
+        self.reweight_calibration = reweight_calibration
 
     def _resolved_fit_params(self):
         if self.quality not in self._QUALITY_PRESETS:
@@ -172,12 +201,39 @@ class FastMCD(BaseRobustCovariance):
         return values
 
     def fit(self, X, y=None):
+        if self.search not in {"legacy", "improved", "full_h_only"}:
+            raise ValueError("search must be legacy, improved or full_h_only")
+        improved = self.search != "legacy"
+        hybrid = self.search == "improved" and self.full_starts is None
+        exact = improved if self.exact_c_steps is None else bool(self.exact_c_steps)
+        full = self.search == "full_h_only" if self.full_starts is None else bool(self.full_starts)
+        ceil = improved if self.ceil_h is None else bool(self.ceil_h)
         params = self._resolved_fit_params()
+        X = check_array(X, allow_nan=self.missing_values == "median")
+        trimmed = hybrid and X.shape[1] >= 50 and self.quality == "fast"
+        if improved and not trimmed:
+            if self.n_init is None:
+                params["n_init"] = max(250, params["n_init"])
+            if self.n_best is None:
+                params["n_best"] = max(50, params["n_best"])
+        extra_full_starts = 0
+        if hybrid:
+            floor = self._QUALITY_PRESETS[self.quality]["n_init"]
+            params["n_init"] = max(floor, 100 if trimmed else 500, params["n_init"])
+            extra_full_starts = (60 if trimmed else max(250, floor)) if self.hybrid_full_starts is None else int(self.hybrid_full_starts)
+            if extra_full_starts < 1:
+                raise ValueError("hybrid_full_starts must be positive in hybrid mode")
+            if trimmed:
+                if self.n_best is None: params["n_best"] = 10
+                if self.initial_c_steps is None: params["initial_c_steps"] = 1
+        elif self.hybrid_full_starts is not None:
+            raise ValueError("hybrid_full_starts applies only to hybrid mode")
+        self.effective_elemental_starts_ = 0 if full else params["n_init"]
+        self.effective_full_starts_ = params["n_init"] if full else extra_full_starts
         self.effective_n_init_ = params["n_init"]
         self.effective_max_iter_ = params["max_iter"]
         self.effective_n_best_ = params["n_best"]
         self.effective_initial_c_steps_ = params["initial_c_steps"]
-        X = check_array(X, allow_nan=self.missing_values == "median")
         if self.missing_values == "median":
             X, self.impute_values_ = median_impute(X)
         elif self.missing_values != "raise":
@@ -188,7 +244,7 @@ class FastMCD(BaseRobustCovariance):
         else:
             sf = -1.0 if self.support_fraction is None else float(self.support_fraction)
         if sf <= 0.0:
-            h = (self.n_samples_in_ + self.n_features_in_ + 1) // 2
+            h = (self.n_samples_in_ + self.n_features_in_ + 1 + int(ceil)) // 2
         else:
             h = int(np.floor(sf * self.n_samples_in_))
         h = max(self.n_features_in_ + 1, min(h, self.n_samples_in_))
@@ -202,6 +258,26 @@ class FastMCD(BaseRobustCovariance):
             h,
             float(self.reweight_alpha),
         )
+        self.reweight_calibration_ = self.reweight_calibration
+        if self.reweight_calibration_ not in (None, "asymptotic", "pison"):
+            raise ValueError("reweight_calibration must be asymptotic or pison")
+        eligible = (h >= (len(X)+X.shape[1]+1)//2 and h < len(X)
+                    and len(X) >= 2*X.shape[1] and np.isclose(self.reweight_alpha,.975))
+        if self.reweight_calibration_ is None:
+            self.reweight_calibration_ = "pison" if hybrid and eligible else "asymptotic"
+        self.finite_sample_factors_ = (1., 1.)
+        if self.reweight_calibration_ == "pison":
+            if not eligible:
+                raise ValueError("Pison correction requires default reweight alpha, minimum h <= h < n and n >= 2p")
+            try:
+                self.finite_sample_factors_ = pison_factors(len(X), X.shape[1], h)
+            except ValueError:
+                if self.reweight_calibration is not None: raise
+                warnings.warn("Pison analytical fit invalid; using asymptotic correction", RuntimeWarning)
+                self.reweight_calibration_ = "asymptotic"
+            if self.reweight_calibration_ == "pison":
+                raw_consistency_factor *= self.finite_sample_factors_[0]*(h-1)/h
+                reweight_consistency_factor *= self.finite_sample_factors_[1]
         cpp = require_native("FastMCD.fit")
         with thread_limit(self.n_jobs):
             result = cpp.fit_fast_mcd(
@@ -217,7 +293,18 @@ class FastMCD(BaseRobustCovariance):
                 raw_consistency_factor=raw_consistency_factor,
                 reweight_cutoff=reweight_cutoff,
                 reweight_consistency_factor=reweight_consistency_factor,
+                exact=exact, full_starts=full, ceil_h=ceil, extra_full_starts=extra_full_starts,
             )
+        if self.reweight_calibration_ == "pison" and result["reweighted"]:
+            # Native scatter uses m-1. Pison's formula is on the ML convention.
+            m = int(np.sum(result["support"]))
+            k = (m-1)/m
+            for key in ("covariance", "shape"):
+                result[key] = result[key]*k
+            for key in ("precision", "distances"):
+                result[key] = result[key]/k
+            result["consistency_factor"] *= k
+            result["objective_value"] += X.shape[1]*np.log(k)
         self._load_result(result)
         return self
 
