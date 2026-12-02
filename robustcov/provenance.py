@@ -447,9 +447,16 @@ METHOD_PROVENANCE: Mapping[str, MethodProvenance] = {
         "Reusable weight-function interface, stable regularization, optimized contractions, diagnostics, and fitted-estimator protocol.",
         "This is package infrastructure rather than a single named statistical estimator.",
     ),
+    "StudentTMaximumLikelihood": _entry(
+        "StudentTMaximumLikelihood", "Heavy-tail covariance", "literature_implementation",
+        "Exact multivariate-t location and scatter likelihood, fixed df or bounded ECME.",
+        ("lange_etal_1989",),
+        "Pure Python EM/ECME; no ridge or trace constraint in likelihood fitting.",
+        "Local optimizer; covariance exists only for df > 2. Bounded df and convergence are reported.",
+    ),
     "StudentTScatter": _entry(
-        "StudentTScatter", "Heavy-tail covariance", "literature_implementation",
-        "Student-t maximum-likelihood/M-estimation of location and scatter.",
+        "StudentTScatter", "Heavy-tail covariance", "literature_adaptation",
+        "Student-t-inspired M-estimation with radial-median standardized weights.",
         ("lange_etal_1989", "maronna_1976"),
         "Regularized complete-fit implementation, convergence diagnostics, stable small-scale behavior, and common estimator API.",
         "The optional ridge term is a robustcov extension to the unregularized Student-t likelihood updates.",
@@ -746,7 +753,7 @@ EXPERIMENTAL_ESTIMATOR_PROVENANCE_NAMES = (
 
 PUBLIC_ESTIMATOR_PROVENANCE_NAMES = (
     "FastMCD", "MRCD", "KMRCD", "DetS", "DetMM", "OGK", "TylerShape",
-    "RegularizedTyler", "IterativeMScatter", "StudentTScatter",
+    "RegularizedTyler", "IterativeMScatter", "StudentTScatter", "StudentTMaximumLikelihood",
     "RegularizedCauchy", "KLRegularizedTyler", "WieselTyler",
     "HellingerRegularizedTyler", "DDC", "CellMCD", "CellRCov", "MatrixMCD",
     "PrincipalComponentPursuit", "RobustScatterPCA", "DensityPowerRobustPCA", "CellPCA", "SparseCellPCA",

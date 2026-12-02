@@ -78,6 +78,7 @@
     "SparseRobustPrecision",
     "SpatialSignGraphicalLasso",
     "SpatialSignSparsePrecision",
+    "StudentTMaximumLikelihood",
     "SubspaceDriftResult",
     "SubspaceStability",
     "TwoScatterICA",

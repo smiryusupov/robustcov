@@ -1,6 +1,6 @@
 # Copyright 2026 robustcov contributors
 # SPDX-License-Identifier: Apache-2.0
-"""Proposed exact multivariate-t likelihood EM/ECME; not an E1 estimator."""
+"""Exact multivariate-t likelihood EM/ECME (local optimizer)."""
 from __future__ import annotations
 import warnings
 import numpy as np

@@ -4,6 +4,7 @@
 """Robust multivariate geometry for contaminated, heavy-tailed, and shifting data."""
 
 from .covariance import FastMCD, MinCovDet, TylerShape, RegularizedTyler
+from .t_mle import StudentTMaximumLikelihood
 from .ogk import OGK
 from .ddc import DDC
 from .mrcd import MinimumRegularizedCovarianceDeterminant, MRCD, MinRegularizedCovDet
@@ -107,6 +108,7 @@ from .plotting import (
 )
 
 __all__ = [
+    "StudentTMaximumLikelihood",
     "OGK",
     "DDC",
     "RobustScatterPCA",
