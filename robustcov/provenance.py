@@ -49,6 +49,11 @@ STATUS_LABELS: Mapping[str, str] = {
 
 
 REFERENCE_CATALOG: Mapping[str, Reference] = {
+    "maronna_zamar_2002": Reference(
+        "maronna_zamar_2002", "Maronna & Zamar (2002)",
+        "R. A. Maronna and R. H. Zamar. Robust Estimates of Location and Dispersion for High-Dimensional Datasets. Technometrics 44(4), 307–317, 2002.",
+        "https://doi.org/10.1198/004017002188618509",
+    ),
     "amari_1995": Reference(
         "amari_1995",
         "Amari (1995)",
@@ -393,6 +398,13 @@ METHOD_PROVENANCE: Mapping[str, MethodProvenance] = {
         "The objective and kernel C-steps follow KMRCD, while initialization differs from the reference MATLAB implementation.",
         ("KernelMRCD", "KernelMinimumRegularizedCovarianceDeterminant"),
     ),
+    "OGK": _entry(
+        "OGK", "Rowwise covariance", "literature_adaptation",
+        "Orthogonalized Gnanadesikan–Kettenring covariance estimation.",
+        ("maronna_zamar_2002",),
+        "Python tau-scale, orthogonalization and hard reweighting.",
+        "Explicit Gaussian calibration of tau scale and reweighted covariance; positive MAD and full-rank domain; external R parity pending.",
+    ),
     "DetS": _entry(
         "DetS", "Rowwise covariance", "literature_adaptation",
         "Deterministic high-breakdown S-estimation of multivariate location and scatter.",
@@ -721,7 +733,7 @@ EXPERIMENTAL_ESTIMATOR_PROVENANCE_NAMES = (
 
 
 PUBLIC_ESTIMATOR_PROVENANCE_NAMES = (
-    "FastMCD", "MRCD", "KMRCD", "DetS", "DetMM", "TylerShape",
+    "FastMCD", "MRCD", "KMRCD", "DetS", "DetMM", "OGK", "TylerShape",
     "RegularizedTyler", "IterativeMScatter", "StudentTScatter",
     "RegularizedCauchy", "KLRegularizedTyler", "WieselTyler",
     "HellingerRegularizedTyler", "CellMCD", "CellRCov", "MatrixMCD",

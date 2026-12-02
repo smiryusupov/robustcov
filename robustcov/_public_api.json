@@ -50,6 +50,7 @@
     "MethodProvenance",
     "MinRegularizedCovDet",
     "MinimumRegularizedCovarianceDeterminant",
+    "OGK",
     "PUBLIC_ESTIMATOR_PROVENANCE_NAMES",
     "REFERENCE_CATALOG",
     "Reference",
