@@ -270,10 +270,43 @@ class FastMCD(BaseRobustCovariance):
 MinCovDet = FastMCD
 
 
+def _spatial_median(X, max_iter=500, tol=1e-8):
+    """Modified Weiszfeld iteration, including exact coincident observations.
+
+    This is Euclidean, not affine-equivariant location. Return convergence
+    telemetry separately from the native Tyler fixed-point iteration.
+    """
+    center = np.median(X, axis=0)
+    scale = max(float(np.median(np.linalg.norm(X - center, axis=1))),
+                np.finfo(float).tiny)
+    for iteration in range(1, max_iter + 1):
+        delta = X - center
+        distance = np.linalg.norm(delta, axis=1)
+        nz = distance > 0
+        if not np.any(nz):
+            return center, True, iteration
+        count = int((~nz).sum())
+        residual = np.sum(delta[nz] / distance[nz, None], axis=0)
+        norm = np.linalg.norm(residual)
+        if count and norm <= count:
+            return center, True, iteration
+        # Scale the reciprocal weights to avoid unnecessary overflow.
+        weight = distance[nz].min() / distance[nz]
+        target = (weight @ X[nz]) / weight.sum()
+        fraction = count / norm if count else 0.0
+        updated = (1.0 - fraction) * target + fraction * center
+        if np.linalg.norm(updated - center) <= tol * scale:
+            return updated, True, iteration
+        center = updated
+    return center, False, max_iter
+
+
 class TylerShape(BaseRobustCovariance):
     """Tyler fixed-point shape estimator.
 
     The returned scatter is trace-normalized by default, i.e. trace(``shape_``) = p.
+    `center_method='spatial_median'` is an opt-in Euclidean robust location;
+    the historical default is 'mean'. `assume_centered=True` takes precedence.
     Use scale_correction='radial_median', 'mean', 'trimmed', or 'winsorized' to
     convert the shape estimate into a covariance-like matrix.
     """
@@ -287,6 +320,7 @@ class TylerShape(BaseRobustCovariance):
         tail_diagnostics=True,
         missing_values="raise",
         n_jobs=None,
+        center_method="mean",
     ):
         super().__init__(assume_centered=assume_centered, scale_correction=scale_correction, tail_diagnostics=tail_diagnostics, missing_values=missing_values)
         self.max_iter = max_iter
@@ -294,6 +328,7 @@ class TylerShape(BaseRobustCovariance):
         self.regularization = 0.0
         self.missing_values = missing_values
         self.n_jobs = n_jobs
+        self.center_method = center_method
 
     def fit(self, X, y=None):
         X = check_array(X, allow_nan=self.missing_values == "median")
@@ -302,8 +337,18 @@ class TylerShape(BaseRobustCovariance):
         elif self.missing_values != "raise":
             raise ValueError("missing_values must be 'raise' or 'median'")
         self.n_features_in_ = X.shape[1]
+        if self.center_method not in ("mean", "spatial_median"):
+            raise ValueError("center_method must be 'mean' or 'spatial_median'")
+        native_X, native_centered = X, self.assume_centered
+        center = None
+        self.center_converged_, self.center_n_iter_ = None, 0
+        if not self.assume_centered and self.center_method == "spatial_median":
+            center, self.center_converged_, self.center_n_iter_ = _spatial_median(X)
+            if not self.center_converged_:
+                raise RuntimeError("spatial median did not converge")
+            native_X, native_centered = X - center, True
         if self.regularization <= 0.0:
-            centered = X if self.assume_centered else X - np.mean(X, axis=0)
+            centered = native_X if native_centered else X - np.mean(X, axis=0)
             if np.linalg.matrix_rank(centered) < self.n_features_in_:
                 raise ValueError(
                     "Unregularized Tyler requires full column rank after centering; "
@@ -312,12 +357,14 @@ class TylerShape(BaseRobustCovariance):
         cpp = require_native(f"{type(self).__name__}.fit")
         with thread_limit(self.n_jobs):
             result = cpp.fit_tyler(
-                X,
+                native_X,
                 max_iter=int(self.max_iter),
                 tol=float(self.tol),
                 regularization=float(self.regularization),
-                assume_centered=bool(self.assume_centered),
+                assume_centered=bool(native_centered),
             )
+        if center is not None:
+            result["location"] = center
         self._load_result(X, result)
         return self
 
@@ -364,10 +411,11 @@ class RegularizedTyler(TylerShape):
         tail_diagnostics=True,
         missing_values="raise",
         n_jobs=None,
+        center_method="mean",
     ):
         super().__init__(max_iter=max_iter, tol=tol, assume_centered=assume_centered,
                          scale_correction=scale_correction, tail_diagnostics=tail_diagnostics,
-                         missing_values=missing_values, n_jobs=n_jobs)
+                         missing_values=missing_values, n_jobs=n_jobs, center_method=center_method)
         if not (0 <= alpha < 1):
             raise ValueError("alpha must be in [0, 1)")
         self.alpha = alpha
