@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.3.0rc1 (release candidate)
+
+- Stable tier limited to the 17 canonical estimator interfaces exercised in Chapters 5–9 and R2, including identified nested estimators. All other non-experimental exports (including aliases, utility and result classes, and future-chapter classes) are provisional; existing experimental interfaces remain experimental. The chooser lists chapter/study evidence.
 
 - Release candidate version 0.3.0rc1 in project/runtime/API/citation declarations; release rehearsal tests use the same version and reject mismatched tags.
 

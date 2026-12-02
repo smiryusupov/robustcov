@@ -42,3 +42,20 @@ def test_manifest_symbols_are_bound_in_the_declared_namespace():
             assert hasattr(rc, name), (tier, name)
     for name in manifest["experimental_namespace"]:
         assert hasattr(experimental, name), name
+
+
+def test_stable_tier_is_exactly_the_completed_book_estimator_set():
+    # Chapters 5–9 and R2, including nested CellPCA and RegularizedCauchy.
+    expected = ['CellMCD', 'CellPCA', 'CellRCov', 'DDC', 'DetMM', 'DetS', 'FastMCD', 'MRCD', 'OGK', 'PrincipalComponentPursuit', 'RegularizedCauchy', 'RegularizedTyler', 'RobustGraphicalLasso', 'SGLASSO', 'StudentTMaximumLikelihood', 'StudentTScatter', 'TylerShape']
+    manifest = _manifest()
+    assert manifest["stable_top_level"] == expected
+    for name in expected:
+        assert isinstance(getattr(rc, name), type)
+        assert rc.canonical_method_name(name) == name
+    # Do not implicitly promote aliases, future workflows or helper functions.
+    assert {"PCP", "MinCovDet", "CellwiseRobustPCA", "SpatialSignGraphicalLasso", "RobustFactorModel",
+            "RobustScatterPCA", "RobustMedianImputer", "get_num_threads",
+            "spatial_kendall_matrix"} <= set(manifest["provisional_top_level"])
+    assert set(manifest["experimental_top_level"]) == {
+        "HellingerRegularizedTyler", "OnlineRobustSubspaceTracker", "OnlineSubspaceUpdate"
+    }

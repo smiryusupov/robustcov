@@ -34,10 +34,10 @@ def test_reweight_and_transform():
 def test_degenerate_rejected():
     with pytest.raises(ValueError):OGK().fit(np.ones((20,3)))
 
-def test_provisional_api_and_provenance():
+def test_stable_api_and_provenance():
     import robustcov as rc
     import json
     from importlib.resources import files
     manifest=json.loads(files('robustcov').joinpath('_public_api.json').read_text())
-    assert 'OGK' in manifest['provisional_top_level'] and 'OGK' in rc.__all__
+    assert 'OGK' in manifest['stable_top_level'] and 'OGK' in rc.__all__
     assert rc.get_method_provenance('OGK').status=='literature_adaptation'

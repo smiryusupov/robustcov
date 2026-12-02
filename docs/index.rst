@@ -158,6 +158,8 @@ Choose by data problem
    installation
    quickstart
    estimator_guide
+   choosing_estimator
+   changelog
    user_guide
    faq
 
