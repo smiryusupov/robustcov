@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Breaking default: TylerShape and RegularizedTyler (including named aliases) use Euclidean spatial-median centring. Select `center_method="mean"` for historical results; `assume_centered=True` still bypasses location estimation. Spatial median loses general affine equivariance.
+
 ### Changed
 
 - Added unambiguous canonical names for three provisional composite workflows: `RobustScatterPCA`, `RobustScatterSelector`, and `RobustOutlierEnsemble`. Method provenance now treats these names as canonical and describes the anomaly workflow as an ensemble rather than a selector.

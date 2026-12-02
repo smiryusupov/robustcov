@@ -392,8 +392,9 @@ class TylerShape(BaseRobustCovariance):
     """Tyler fixed-point shape estimator.
 
     The returned scatter is trace-normalized by default, i.e. trace(``shape_``) = p.
-    `center_method='spatial_median'` is an opt-in Euclidean robust location;
-    the historical default is 'mean'. `assume_centered=True` takes precedence.
+    `center_method='spatial_median'` is the default Euclidean robust location;
+    it is not fully affine-equivariant. Use `center_method='mean'` for the
+    historical location. `assume_centered=True` takes precedence.
     Use scale_correction='radial_median', 'mean', 'trimmed', or 'winsorized' to
     convert the shape estimate into a covariance-like matrix.
     """
@@ -407,7 +408,7 @@ class TylerShape(BaseRobustCovariance):
         tail_diagnostics=True,
         missing_values="raise",
         n_jobs=None,
-        center_method="mean",
+        center_method="spatial_median",
     ):
         super().__init__(assume_centered=assume_centered, scale_correction=scale_correction, tail_diagnostics=tail_diagnostics, missing_values=missing_values)
         self.max_iter = max_iter
@@ -498,7 +499,7 @@ class RegularizedTyler(TylerShape):
         tail_diagnostics=True,
         missing_values="raise",
         n_jobs=None,
-        center_method="mean",
+        center_method="spatial_median",
     ):
         super().__init__(max_iter=max_iter, tol=tol, assume_centered=assume_centered,
                          scale_correction=scale_correction, tail_diagnostics=tail_diagnostics,

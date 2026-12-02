@@ -317,10 +317,11 @@ class KLRegularizedTyler(RegularizedTyler):
     """
 
     def __init__(self, alpha=0.1, max_iter=500, tol=1e-7, assume_centered=False,
-                 scale_correction="none", tail_diagnostics=True, missing_values="raise"):
+                 scale_correction="none", tail_diagnostics=True, missing_values="raise",
+                 center_method="spatial_median"):
         super().__init__(alpha=alpha, max_iter=max_iter, tol=tol, assume_centered=assume_centered,
                          scale_correction=scale_correction, tail_diagnostics=tail_diagnostics,
-                         missing_values=missing_values)
+                         missing_values=missing_values, center_method=center_method)
         self.penalty = "kl"
 
 
@@ -332,10 +333,11 @@ class WieselTyler(KLRegularizedTyler):
     """
 
     def __init__(self, alpha=0.1, max_iter=500, tol=1e-7, assume_centered=False,
-                 scale_correction="none", tail_diagnostics=True, missing_values="raise"):
+                 scale_correction="none", tail_diagnostics=True, missing_values="raise",
+                 center_method="spatial_median"):
         super().__init__(alpha=alpha, max_iter=max_iter, tol=tol, assume_centered=assume_centered,
                          scale_correction=scale_correction, tail_diagnostics=tail_diagnostics,
-                         missing_values=missing_values)
+                         missing_values=missing_values, center_method=center_method)
         self.penalty = "wiesel"
 
 
