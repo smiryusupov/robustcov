@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Release candidate version 0.3.0rc1 in project/runtime/API/citation declarations; release rehearsal tests use the same version and reject mismatched tags.
+
 - FastMCD now rejects n <= p before calibration with an explicit insufficient-rows diagnostic (including empty complete-case samples).
 
 - Public classes: `StudentTMaximumLikelihood`, `OGK`, `DDC`. Exact t uses local EM/ECME (covariance undefined at df <= 2); OGK and DDC are literature adaptations with external R parity outstanding.

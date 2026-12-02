@@ -28,7 +28,7 @@ Import the repository on Read the Docs; it uses `.readthedocs.yaml`.
 The release version is declared in four places and checked automatically:
 
 ```bash
-python scripts/check_release_version.py --expected 0.2.0
+python scripts/check_release_version.py --expected 0.3.0rc1
 ```
 
 Before generating public benchmark snapshots, commit the implementation so the
@@ -174,9 +174,9 @@ repeated after publication.
 After the TestPyPI rehearsal succeeds and all required CI jobs are green:
 
 ```bash
-python scripts/check_release_version.py --tag v0.2.0
-git tag -a v0.2.0 -m "robustcov 0.2.0"
-git push origin v0.2.0
+python scripts/check_release_version.py --tag v0.3.0rc1
+git tag -a v0.3.0rc1 -m "robustcov 0.3.0rc1"
+git push origin v0.3.0rc1
 ```
 
 The tag-triggered workflow verifies that the tag matches the package version,
