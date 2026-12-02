@@ -49,6 +49,11 @@ STATUS_LABELS: Mapping[str, str] = {
 
 
 REFERENCE_CATALOG: Mapping[str, Reference] = {
+    "rousseeuw_vandenbossche_2018": Reference(
+        "rousseeuw_vandenbossche_2018", "Rousseeuw & Van den Bossche (2018)",
+        "Detecting Deviating Data Cells. Technometrics 60(2), 135–145.",
+        "https://doi.org/10.1080/00401706.2017.1340909",
+    ),
     "maronna_zamar_2002": Reference(
         "maronna_zamar_2002", "Maronna & Zamar (2002)",
         "R. A. Maronna and R. H. Zamar. Robust Estimates of Location and Dispersion for High-Dimensional Datasets. Technometrics 44(4), 307–317, 2002.",
@@ -477,6 +482,13 @@ METHOD_PROVENANCE: Mapping[str, MethodProvenance] = {
         "An experimental weight-function implementation in the common M-scatter framework, with validation and benchmark visibility.",
         "No claim is made that this class exactly reproduces a named published Hellinger-Tyler algorithm; it remains experimental.",
     ),
+    "DDC": _entry(
+        "DDC", "Cellwise detection and imputation", "literature_adaptation",
+        "Robust pairwise prediction and cell residual flagging.",
+        ("rousseeuw_vandenbossche_2018",),
+        "Python implementation of the eight-step construction and robust primitives.",
+        "Leave-target-out by default; optional self predictor. Degenerate columns rejected; no preprocessing or repeat passes. External R parity pending.",
+    ),
     "CellMCD": _entry(
         "CellMCD", "Cellwise covariance", "literature_adaptation",
         "Cellwise minimum covariance determinant estimation with mask updates and missing-data EM steps.",
@@ -736,7 +748,7 @@ PUBLIC_ESTIMATOR_PROVENANCE_NAMES = (
     "FastMCD", "MRCD", "KMRCD", "DetS", "DetMM", "OGK", "TylerShape",
     "RegularizedTyler", "IterativeMScatter", "StudentTScatter",
     "RegularizedCauchy", "KLRegularizedTyler", "WieselTyler",
-    "HellingerRegularizedTyler", "CellMCD", "CellRCov", "MatrixMCD",
+    "HellingerRegularizedTyler", "DDC", "CellMCD", "CellRCov", "MatrixMCD",
     "PrincipalComponentPursuit", "RobustScatterPCA", "DensityPowerRobustPCA", "CellPCA", "SparseCellPCA",
     "RobustMultilinearPCA", "RobustGraphicalLasso", "SGLASSO",
     "TwoScatterICA", "SOBI", "RobustSOBI", "RobustFactorModel",

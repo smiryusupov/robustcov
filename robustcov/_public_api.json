@@ -30,6 +30,7 @@
     "ClassConditionalFeatureGeometry",
     "ClusterRobustOutlierDetector",
     "ConformalAlertCalibrator",
+    "DDC",
     "DPDRobustPCA",
     "DensityPowerRobustPCA",
     "DetMM",

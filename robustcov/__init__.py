@@ -5,6 +5,7 @@
 
 from .covariance import FastMCD, MinCovDet, TylerShape, RegularizedTyler
 from .ogk import OGK
+from .ddc import DDC
 from .mrcd import MinimumRegularizedCovarianceDeterminant, MRCD, MinRegularizedCovDet
 from .kernel_mrcd import KernelMinimumRegularizedCovarianceDeterminant, KernelMRCD, KMRCD
 from .s_estimators import DeterministicSEstimator, DeterministicMMEstimator, DetS, DetMM
@@ -107,6 +108,7 @@ from .plotting import (
 
 __all__ = [
     "OGK",
+    "DDC",
     "RobustScatterPCA",
     "RobustPCA",
     "PrincipalComponentPursuit",
