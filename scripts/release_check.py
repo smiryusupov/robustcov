@@ -600,6 +600,7 @@ def sdist_checks(path: Path, project: dict) -> list[Check]:
         top = next(iter(top_levels))
         allowed_children = {
             ".github",
+            ".gitignore",
             ".readthedocs.yaml",
             "CHANGELOG.md",
             "CITATION.cff",
@@ -637,6 +638,7 @@ def sdist_checks(path: Path, project: dict) -> list[Check]:
         )
         required = {
             f"{top}/PKG-INFO",
+            f"{top}/.gitignore",
             f"{top}/pyproject.toml",
             f"{top}/LICENSE",
             f"{top}/NOTICE",

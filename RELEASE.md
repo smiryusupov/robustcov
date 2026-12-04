@@ -98,6 +98,14 @@ checks, and genuine missing-dependency behavior. Its compatibility matrix is
 specific to the tested Python/package versions; optional redesign proposals
 are separate from implemented numerical validation fixes.
 
+LS009-R1 pins the source-distribution completeness correction to
+`7efd4ea1e00c28272d0467383986035768f5b16d` and generates new `ls009r1`
+evidence. The previous manifest is archived exactly as
+`docs/_static/release_evidence/history/release_evidence-ls007.json`. The
+original LS009 failure report, unmodified failing test logs and JUnit results
+are retained under `docs/_static/release_evidence/history/ls009-pre-correction/`;
+they describe the prior source distribution, not the corrected artifact.
+
 Regenerate, review, and publish the case studies one at a time. Publishing a
 snapshot changes tracked documentation files, so commit FD002 before publishing
 FD004; the publisher intentionally refuses to create reviewed evidence from a

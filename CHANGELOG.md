@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Packaging
+
+- Include the tracked `.gitignore` in source distributions so the bundled source-readiness checks and their tests can run from an extracted archive. Keep the archive allowlist explicit and require this file in distribution validation.
+
 ### API and optional integrations
 
 - Preserve all 127 top-level exports, six experimental exports and their stability classifications. Extend constructor/clone regression coverage to estimators exported only by the experimental namespace, and use the canonical log-Euclidean distance name in the geometry example while retaining its deprecated alias.

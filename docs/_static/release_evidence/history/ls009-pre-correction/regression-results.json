@@ -1,0 +1,53 @@
+{
+  "312": {
+    "tests": 1057,
+    "passed": 1055,
+    "failed": 2,
+    "skipped": 0,
+    "failed_cases": [
+      "tests.test_release_readiness::test_release_check_source_mode",
+      "tests.test_release_readiness::test_release_check_runs_without_site_packages"
+    ]
+  },
+  "312-fixture": {
+    "tests": 1057,
+    "passed": 1057,
+    "failed": 0,
+    "skipped": 0,
+    "failed_cases": []
+  },
+  "313": {
+    "tests": 1057,
+    "passed": 1055,
+    "failed": 2,
+    "skipped": 0,
+    "failed_cases": [
+      "tests.test_release_readiness::test_release_check_source_mode",
+      "tests.test_release_readiness::test_release_check_runs_without_site_packages"
+    ]
+  },
+  "313-fixture": {
+    "tests": 1057,
+    "passed": 1057,
+    "failed": 0,
+    "skipped": 0,
+    "failed_cases": []
+  },
+  "314": {
+    "tests": 1057,
+    "passed": 1055,
+    "failed": 2,
+    "skipped": 0,
+    "failed_cases": [
+      "tests.test_release_readiness::test_release_check_source_mode",
+      "tests.test_release_readiness::test_release_check_runs_without_site_packages"
+    ]
+  },
+  "314-fixture": {
+    "tests": 1057,
+    "passed": 1057,
+    "failed": 0,
+    "skipped": 0,
+    "failed_cases": []
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "artifacts": {
+    "robustcov-0.3.0rc1.tar.gz": {
+      "bytes": 13458725,
+      "sha256": "5f7e3d7602318c3bcccfc3913534fd6a9f76758d7457a97d46d7f10af1f0d029"
+    },
+    "robustcov-0.3.0rc1-cp314-cp314-linux_x86_64.whl": {
+      "bytes": 405284,
+      "sha256": "008a2a898c2698e91d4735c09920a753be70529a2214c29f4277b429833495d9"
+    },
+    "from-sdist/robustcov-0.3.0rc1-cp314-cp314-linux_x86_64.whl": {
+      "bytes": 405284,
+      "sha256": "5b9f26ac5348c5d3794ccab39dc62602dca7dadd5ce68414672e88f8f1143a3e"
+    }
+  },
+  "sdist_entries": 854,
+  "sdist_git_mismatches": [],
+  "sdist_untracked_entries_excluding_generated_pkg_info": [],
+  "sdist_prohibited_paths": [],
+  "sdist_excluded_tracked_count": 5,
+  "sdist_excluded_tracked": [
+    ".gitignore",
+    "paper/benchmark_claims.md",
+    "paper/paper.bib",
+    "paper/paper.md",
+    "paper/release_readiness_audit.md"
+  ],
+  "wheel_entries": 62,
+  "wheel_native": [
+    "robustcov/_robustcov_cpp.cpython-314-x86_64-linux-gnu.so"
+  ],
+  "license_files": [
+    "robustcov-0.3.0rc1.dist-info/licenses/NOTICE",
+    "robustcov-0.3.0rc1.dist-info/licenses/LICENSE"
+  ],
+  "wheel_tags": "Wheel-Version: 1.0\nGenerator: scikit-build-core 1.1.2\nRoot-Is-Purelib: false\nTag: cp314-cp314-linux_x86_64\n\n",
+  "requirements": [
+    "numpy>=2.0.0; python_version < \"3.13\"",
+    "numpy>=2.1.0; python_version >= \"3.13\" and python_version < \"3.14\"",
+    "numpy>=2.3.4; python_version >= \"3.14\"",
+    "scipy>=1.13.0; python_version < \"3.13\"",
+    "scipy>=1.14.1; python_version >= \"3.13\" and python_version < \"3.14\"",
+    "scipy>=1.16.1; python_version >= \"3.14\"",
+    "matplotlib>=3.10.5; extra == \"plot\"",
+    "scikit-learn>=1.5.0; python_version < \"3.13\" and extra == \"sklearn\"",
+    "scikit-learn>=1.6.0; python_version >= \"3.13\" and python_version < \"3.14\" and extra == \"sklearn\"",
+    "scikit-learn>=1.8.0; python_version >= \"3.14\" and extra == \"sklearn\"",
+    "torch>=2.0; extra == \"gpytorch\"",
+    "gpytorch>=1.11; extra == \"gpytorch\"",
+    "shap>=0.50.0; extra == \"explain\"",
+    "lime>=0.2.0.1; extra == \"explain\"",
+    "scikit-learn>=1.5.0; python_version < \"3.13\" and extra == \"explain\"",
+    "scikit-learn>=1.6.0; python_version >= \"3.13\" and python_version < \"3.14\" and extra == \"explain\"",
+    "scikit-learn>=1.8.0; python_version >= \"3.14\" and extra == \"explain\"",
+    "pytest>=8; extra == \"test\"",
+    "matplotlib>=3.10.5; extra == \"test\"",
+    "scikit-learn>=1.5.0; python_version < \"3.13\" and extra == \"test\"",
+    "scikit-learn>=1.6.0; python_version >= \"3.13\" and python_version < \"3.14\" and extra == \"test\"",
+    "scikit-learn>=1.8.0; python_version >= \"3.14\" and extra == \"test\"",
+    "pytest>=8; extra == \"dev\"",
+    "matplotlib>=3.10.5; extra == \"dev\"",
+    "scikit-learn>=1.5.0; python_version < \"3.13\" and extra == \"dev\"",
+    "scikit-learn>=1.6.0; python_version >= \"3.13\" and python_version < \"3.14\" and extra == \"dev\"",
+    "scikit-learn>=1.8.0; python_version >= \"3.14\" and extra == \"dev\"",
+    "sphinx>=8; extra == \"dev\"",
+    "furo>=2025.1; extra == \"dev\"",
+    "build>=1.2; extra == \"dev\"",
+    "twine>=6; extra == \"dev\"",
+    "cibuildwheel>=3.1.4; extra == \"dev\"",
+    "scikit-learn>=1.5.0; python_version < \"3.13\" and extra == \"bench\"",
+    "scikit-learn>=1.6.0; python_version >= \"3.13\" and python_version < \"3.14\" and extra == \"bench\"",
+    "scikit-learn>=1.8.0; python_version >= \"3.14\" and extra == \"bench\"",
+    "pandas>=2.2; extra == \"bench\"",
+    "matplotlib>=3.10.5; extra == \"bench\"",
+    "sphinx>=8; extra == \"docs\"",
+    "matplotlib>=3.10.5; extra == \"docs\"",
+    "furo>=2025.1; extra == \"docs\"",
+    "myst-parser>=4; extra == \"docs\"",
+    "scikit-learn>=1.5.0; python_version < \"3.13\" and extra == \"examples\"",
+    "scikit-learn>=1.6.0; python_version >= \"3.13\" and python_version < \"3.14\" and extra == \"examples\"",
+    "scikit-learn>=1.8.0; python_version >= \"3.14\" and extra == \"examples\"",
+    "pandas>=2.2; extra == \"examples\"",
+    "matplotlib>=3.10.5; extra == \"examples\"",
+    "robustcov[bench,dev,docs,examples,explain,gpytorch,plot,sklearn]; extra == \"all\""
+  ],
+  "license_expression": "Apache-2.0",
+  "wheel_differences_direct_vs_sdist": []
+}

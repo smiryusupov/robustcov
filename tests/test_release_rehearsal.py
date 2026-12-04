@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+import os
+import tarfile
 import tomllib
 
 import pytest
@@ -120,3 +122,40 @@ def test_sdist_uses_explicit_allowlist_with_effective_exclusions() -> None:
     assert sdist["inclusion-mode"] == "explicit"
     assert "pyproject.toml" in sdist["include"]
     assert "**/__pycache__/**" in sdist["exclude"]
+
+
+def test_built_sdist_runs_source_readiness_checks_without_extra_files(tmp_path: Path) -> None:
+    """The actual sdist must carry the tracked file required by its checks."""
+    dist = tmp_path / "dist"
+    dist.mkdir()
+    build = subprocess.run(
+        [sys.executable, "-c",
+         "from scikit_build_core.build import build_sdist; import sys; print(build_sdist(sys.argv[1]))",
+         str(dist)],
+        cwd=ROOT, text=True, capture_output=True, check=False,
+    )
+    assert build.returncode == 0, build.stdout + build.stderr
+    archive, = dist.glob("*.tar.gz")
+    extracted = tmp_path / "extracted"
+    extracted.mkdir()
+    with tarfile.open(archive, "r:gz") as tar:
+        members = tar.getmembers()
+        top_levels = {Path(member.name).parts[0] for member in members}
+        assert len(top_levels) == 1
+        top, = top_levels
+        ignore = tar.extractfile(f"{top}/.gitignore")
+        assert ignore is not None
+        assert ignore.read() == (ROOT / ".gitignore").read_bytes()
+        tar.extractall(extracted, filter="data")
+    source = extracted / top
+    env = dict(os.environ, PYTHONPATH=str(source))
+    for command in (
+        [sys.executable, "scripts/release_check.py"],
+        [sys.executable, "-S", "scripts/release_check.py"],
+        [sys.executable, "-m", "pytest", "-q",
+         "tests/test_release_readiness.py::test_release_check_source_mode",
+         "tests/test_release_readiness.py::test_release_check_runs_without_site_packages"],
+    ):
+        result = subprocess.run(command, cwd=source, env=env, text=True,
+                                capture_output=True, check=False)
+        assert result.returncode == 0, result.stdout + result.stderr
