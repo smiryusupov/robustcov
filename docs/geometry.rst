@@ -84,6 +84,38 @@ Trace normalization fixes ``trace(S) = p``.  Determinant normalization fixes
 ``det(S) = 1``.  Both are useful ways to choose a representative from the same
 scale-equivalence class.
 
+Domain and numerical checks
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The matrix utilities require nonempty, finite, real symmetric inputs. Symmetry
+is checked relative to the largest absolute matrix entry (tolerance
+``1e-12``); roundoff-level asymmetry is averaged, but material asymmetry is
+rejected. For SPD operations, Cholesky factorization at unit entry scale is
+required. Positive trace and determinant alone are not sufficient. There is
+no absolute eigenvalue floor that would reject a small, well-conditioned
+matrix merely because of its scale. Failure to factor or resolve the spectrum
+can still indicate numerical singularity, and successful factorization does
+not guarantee accurate inversion of an ill-conditioned matrix. No eigenvalue
+clipping or silent regularization is applied.
+
+The optional trace target must be a positive integer (an integral real scalar
+is accepted for compatibility). Determinant normalization uses a log
+determinant and rescales extreme inputs before evaluation. Nonrepresentable
+normalized SPD results are rejected instead of returning a singular or
+nonfinite matrix. ``spd_exp`` only requires symmetry, not positive definiteness
+of its input.
+
+Both Tyler diagnostics require a numerically SPD input shape, even when
+``normalize=None``, and finite nonzero centered observations with resolvable
+positive quadratic forms. The computed Tyler update is positive semidefinite
+and may be rank deficient. Trace-normalized or unnormalized residuals may
+therefore be evaluated on such data without implying existence of an SPD
+fixed point. Determinant-normalized residuals require numerical full rank of
+the centered directions and a factorizable update. No residual alone proves
+the Tyler existence conditions. Extreme unnormalized input shapes may be
+rescaled internally: objective and relative residual are scale-invariant;
+absolute residual is returned in the original shape units when representable.
+
 From robust scatter to robust similarity
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
