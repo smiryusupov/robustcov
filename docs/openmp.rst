@@ -5,6 +5,21 @@ Optional OpenMP acceleration
 environment provide it. OpenMP is optional: builds without OpenMP still work and
 fall back to the serial kernels.
 
+Compiler capabilities
+---------------------
+
+Threading and SIMD directives have separate requirements. OpenMP threading
+remains enabled when CMake finds its C++ runtime, including MSVC's standard
+``/openmp`` mode. The extension emits ``omp simd`` only when the compiler
+advertises OpenMP 4.0 or newer through ``_OPENMP``. MSVC's OpenMP 2.0 mode
+therefore retains candidate-level parallelism and uses ordinary loops at the
+SIMD sites, without requiring ``/openmp:experimental`` or another runtime.
+
+To test the ordinary-loop path while retaining OpenMP threading, configure
+``-DROBUSTCOV_ENABLE_OPENMP_SIMD=OFF``. To build without OpenMP, configure
+``-DCMAKE_DISABLE_FIND_PACKAGE_OpenMP=TRUE``. Both configurations still build
+the native extension; neither selects a Python fallback.
+
 What is parallelized?
 ---------------------
 

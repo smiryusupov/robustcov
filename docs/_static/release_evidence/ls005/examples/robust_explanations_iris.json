@@ -1,0 +1,16 @@
+{
+  "contaminated_rows": 12,
+  "contaminated_rows_retained": 0,
+  "dataset": "sklearn Iris classes 0 and 1",
+  "lime": {
+    "available": false
+  },
+  "model": "standardized logistic regression",
+  "n_features": 4,
+  "n_training_rows": 75,
+  "robust_support_size": 62,
+  "schema_version": 1,
+  "shap": {
+    "available": false
+  }
+}

@@ -28,7 +28,7 @@ Import the repository on Read the Docs; it uses `.readthedocs.yaml`.
 The release version is declared in four places and checked automatically:
 
 ```bash
-python scripts/check_release_version.py --expected 0.2.0
+python scripts/check_release_version.py --expected 0.3.0rc1
 ```
 
 Before generating public benchmark snapshots, commit the implementation so the
@@ -39,8 +39,15 @@ editing the manuscript or copying quantitative claims:
 
 ```bash
 SOURCE_REVISION="$(git rev-parse HEAD)"
+SNAPSHOT=next-candidate  # choose a new directory for each evidence run
+mkdir -p docs/_static/release_evidence/history
+# Archive the active manifest under a unique name before replacing it.
+cp docs/_static/release_evidence.json \
+  "docs/_static/release_evidence/history/${SNAPSHOT}-previous.json"
 python scripts/generate_release_evidence.py \
-  --source-revision "$SOURCE_REVISION"
+  --source-revision "$SOURCE_REVISION" \
+  --benchmark-dir "docs/_static/release_evidence/${SNAPSHOT}/benchmarks" \
+  --example-dir "docs/_static/release_evidence/${SNAPSHOT}/examples"
 python scripts/generate_release_evidence.py --check
 ```
 
@@ -49,7 +56,30 @@ statistical validation, and contaminated-Iris explanation evidence.  It writes
 a source-tree digest, environment, commands, key results, and artifact hashes
 to `docs/_static/release_evidence.json`.  Review the generated diffs before
 committing them; timing values are local engineering evidence, not portable
-constants.
+constants. Use a new snapshot directory and archive name; do not overwrite
+previous manifests or artifacts. Archived manifests retain their original source
+revision, digest, environment and results. The active manifest describes only
+freshly generated artifacts for the current numerical source digest.
+
+LS005 uses the accepted implementation commit
+`9de5d17b15d0d77e4320a6961e57463f51d0dc22` and the `ls005` snapshot directory.
+Its metadata-only correction leaves the numerical source digest unchanged.
+The original manifest is archived byte-for-byte as
+`docs/_static/release_evidence/history/release_evidence-2026-11-20.json`;
+`docs/_static/release_evidence/ls005/verification.json` records acceptance
+provenance and newly executed checks. The quick release snapshot is separate
+from the registered LS001 performance campaign and does not revalidate its
+historical 1.292× result. Optional explanation integrations absent from the
+verification environment must remain recorded as unavailable, not passing.
+
+LS006 pins its native portability and documentation implementation to
+`a328727039cfced2ee37ad0ca911ffaeb3f36216` before generating the `ls006`
+snapshot. The LS005 manifest is archived exactly as
+`docs/_static/release_evidence/history/release_evidence-ls005.json`; all LS005
+artifacts and verification records remain unchanged. The LS006 verification
+record distinguishes Linux OpenMP/SIMD, threading-only and serial builds from
+genuine MSVC verification, which remains pending Windows CI. No registered
+FastMCD performance campaign is repeated.
 
 Regenerate, review, and publish the case studies one at a time. Publishing a
 snapshot changes tracked documentation files, so commit FD002 before publishing
@@ -174,9 +204,9 @@ repeated after publication.
 After the TestPyPI rehearsal succeeds and all required CI jobs are green:
 
 ```bash
-python scripts/check_release_version.py --tag v0.2.0
-git tag -a v0.2.0 -m "robustcov 0.2.0"
-git push origin v0.2.0
+python scripts/check_release_version.py --tag v0.3.0rc1
+git tag -a v0.3.0rc1 -m "robustcov 0.3.0rc1"
+git push origin v0.3.0rc1
 ```
 
 The tag-triggered workflow verifies that the tag matches the package version,

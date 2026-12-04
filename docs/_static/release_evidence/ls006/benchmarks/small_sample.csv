@@ -1,0 +1,129 @@
+n,p,df,p_over_n,family,method,experimental,status,reason,median_seconds,rel_fro_error,condition_number,converged,n_iter,selected_estimator,failures,note
+40,20,1.0,0.500,high-breakdown subset,robustcov FastMCD,False,ok,,0.018084,1.5880,449.5,2/2,1,,0,native classical MCD
+40,20,1.0,0.500,high-breakdown regularized subset,robustcov MRCD,False,ok,,0.010448,1.2721,37.7,2/2,1,,0,regularized subset estimator for p close to or above n
+40,20,1.0,0.500,deterministic high-breakdown,robustcov DetS,False,not_applicable,requires ceil(n / 2) > p,,,,,,,0,deterministic S-estimator
+40,20,1.0,0.500,deterministic high-breakdown,robustcov DetMM,False,not_applicable,requires ceil(n / 2) > p,,,,,,,0,high-breakdown start with efficient MM refinement
+40,20,1.0,0.500,elliptical shape,robustcov TylerShape,False,ok,,0.003095,1.4122,213.6,2/2,38,,0,unregularized affine-equivariant shape
+40,20,1.0,0.500,regularized elliptical shape,robustcov RegularizedTyler,False,ok,,0.002155,0.7745,44.16,2/2,22,,0,regularized Tyler shape
+40,20,1.0,0.500,regularized elliptical shape,robustcov KLRegularizedTyler,False,ok,,0.002099,0.7745,44.16,2/2,22,,0,KL-labelled regularized Tyler interface
+40,20,1.0,0.500,regularized elliptical shape,robustcov WieselTyler,False,ok,,0.002105,0.7745,44.16,2/2,22,,0,Wiesel-labelled regularized Tyler interface
+40,20,1.0,0.500,heavy-tail M-scatter,robustcov StudentT(df=3),False,ok,,0.007351,1.0710,75.31,2/2,34,,0,Student-t radial weights
+40,20,1.0,0.500,heavy-tail M-scatter,robustcov RegularizedCauchy,False,ok,,0.006159,0.7830,39.91,2/2,29,,0,redescending Cauchy-like radial weights
+40,20,1.0,0.500,experimental elliptical shape,robustcov HellingerTyler (experimental),True,ok,,0.028282,1.3011,87.85,2/2,87,,0,experimental square-root shrinkage prototype
+40,20,1.0,0.500,automatic selection workflow,robustcov RobustScatterSelector,False,ok,,0.040190,0.7830,39.91,2/2,40,RegularizedCauchy,0,runtime includes fitting and selecting multiple candidates
+40,20,1.0,0.500,classical / shrinkage,sklearn Empirical,False,ok,,0.002845,10539.2136,1.918e+06,,,,0,non-robust reference
+40,20,1.0,0.500,classical / shrinkage,sklearn LedoitWolf,False,ok,,0.000563,2396.1695,1.526,,,,0,linear shrinkage reference
+40,20,1.0,0.500,classical / shrinkage,sklearn OAS,False,ok,,0.000413,10020.2612,361.9,,,,0,oracle-approximating shrinkage reference
+40,20,1.0,0.500,high-breakdown subset,sklearn MinCovDet,False,ok,,0.023908,2.6574,853,,,,0,classical MCD reference
+40,20,3.0,0.500,high-breakdown subset,robustcov FastMCD,False,ok,,0.015190,0.5762,241.6,2/2,1,,0,native classical MCD
+40,20,3.0,0.500,high-breakdown regularized subset,robustcov MRCD,False,ok,,0.010928,0.5375,33.63,2/2,1,,0,regularized subset estimator for p close to or above n
+40,20,3.0,0.500,deterministic high-breakdown,robustcov DetS,False,not_applicable,requires ceil(n / 2) > p,,,,,,,0,deterministic S-estimator
+40,20,3.0,0.500,deterministic high-breakdown,robustcov DetMM,False,not_applicable,requires ceil(n / 2) > p,,,,,,,0,high-breakdown start with efficient MM refinement
+40,20,3.0,0.500,elliptical shape,robustcov TylerShape,False,ok,,0.002597,0.6736,219,2/2,28,,0,unregularized affine-equivariant shape
+40,20,3.0,0.500,regularized elliptical shape,robustcov RegularizedTyler,False,ok,,0.001886,0.4398,46.99,2/2,18,,0,regularized Tyler shape
+40,20,3.0,0.500,regularized elliptical shape,robustcov KLRegularizedTyler,False,ok,,0.001842,0.4398,46.99,2/2,18,,0,KL-labelled regularized Tyler interface
+40,20,3.0,0.500,regularized elliptical shape,robustcov WieselTyler,False,ok,,0.001855,0.4398,46.99,2/2,18,,0,Wiesel-labelled regularized Tyler interface
+40,20,3.0,0.500,heavy-tail M-scatter,robustcov StudentT(df=3),False,ok,,0.006351,0.4255,65.45,2/2,23,,0,Student-t radial weights
+40,20,3.0,0.500,heavy-tail M-scatter,robustcov RegularizedCauchy,False,ok,,0.006557,0.4102,38.86,2/2,22,,0,redescending Cauchy-like radial weights
+40,20,3.0,0.500,experimental elliptical shape,robustcov HellingerTyler (experimental),True,ok,,0.012747,0.4316,76.37,2/2,34,,0,experimental square-root shrinkage prototype
+40,20,3.0,0.500,automatic selection workflow,robustcov RobustScatterSelector,False,ok,,0.028580,0.4007,38.54,2/2,30,StudentTScatter,0,runtime includes fitting and selecting multiple candidates
+40,20,3.0,0.500,classical / shrinkage,sklearn Empirical,False,ok,,0.000747,1.2622,301.8,,,,0,non-robust reference
+40,20,3.0,0.500,classical / shrinkage,sklearn LedoitWolf,False,ok,,0.000507,0.7984,13.44,,,,0,linear shrinkage reference
+40,20,3.0,0.500,classical / shrinkage,sklearn OAS,False,ok,,0.000375,0.9535,23.86,,,,0,oracle-approximating shrinkage reference
+40,20,3.0,0.500,high-breakdown subset,sklearn MinCovDet,False,ok,,0.022847,0.6775,538.3,,,,0,classical MCD reference
+40,60,1.0,1.500,high-breakdown subset,robustcov FastMCD,False,not_applicable,requires default MCD support h > p,,,,,,,0,native classical MCD
+40,60,1.0,1.500,high-breakdown regularized subset,robustcov MRCD,False,ok,,0.019590,2.0180,73.44,2/2,1,,0,regularized subset estimator for p close to or above n
+40,60,1.0,1.500,deterministic high-breakdown,robustcov DetS,False,not_applicable,requires ceil(n / 2) > p,,,,,,,0,deterministic S-estimator
+40,60,1.0,1.500,deterministic high-breakdown,robustcov DetMM,False,not_applicable,requires ceil(n / 2) > p,,,,,,,0,high-breakdown start with efficient MM refinement
+40,60,1.0,1.500,elliptical shape,robustcov TylerShape,False,not_applicable,requires n > p,,,,,,,0,unregularized affine-equivariant shape
+40,60,1.0,1.500,regularized elliptical shape,robustcov RegularizedTyler,False,ok,,0.041099,0.5946,138.6,2/2,71,,0,regularized Tyler shape
+40,60,1.0,1.500,regularized elliptical shape,robustcov KLRegularizedTyler,False,ok,,0.041039,0.5946,138.6,2/2,71,,0,KL-labelled regularized Tyler interface
+40,60,1.0,1.500,regularized elliptical shape,robustcov WieselTyler,False,ok,,0.041059,0.5946,138.6,2/2,71,,0,Wiesel-labelled regularized Tyler interface
+40,60,1.0,1.500,heavy-tail M-scatter,robustcov StudentT(df=3),False,ok,,0.040615,0.6240,165.4,2/2,118,,0,Student-t radial weights
+40,60,1.0,1.500,heavy-tail M-scatter,robustcov RegularizedCauchy,False,ok,,0.023367,0.5849,81.15,2/2,68,,0,redescending Cauchy-like radial weights
+40,60,1.0,1.500,experimental elliptical shape,robustcov HellingerTyler (experimental),True,ok,,0.144965,0.7953,1149,2/2,112,,0,experimental square-root shrinkage prototype
+40,60,1.0,1.500,automatic selection workflow,robustcov RobustScatterSelector,False,ok,,0.143107,0.5793,36.28,2/2,65,StudentTScatter,0,runtime includes fitting and selecting multiple candidates
+40,60,1.0,1.500,classical / shrinkage,sklearn Empirical,False,ok,,0.001092,121498.9823,1.325e+18,,,,0,non-robust reference
+40,60,1.0,1.500,classical / shrinkage,sklearn LedoitWolf,False,ok,,0.000963,17208.8627,4.741,,,,0,linear shrinkage reference
+40,60,1.0,1.500,classical / shrinkage,sklearn OAS,False,ok,,0.000713,115573.3893,1150,,,,0,oracle-approximating shrinkage reference
+40,60,1.0,1.500,high-breakdown subset,sklearn MinCovDet,False,not_applicable,requires default MCD support h > p,,,,,,,0,classical MCD reference
+40,60,3.0,1.500,high-breakdown subset,robustcov FastMCD,False,not_applicable,requires default MCD support h > p,,,,,,,0,native classical MCD
+40,60,3.0,1.500,high-breakdown regularized subset,robustcov MRCD,False,ok,,0.018967,1.0841,78.72,2/2,1,,0,regularized subset estimator for p close to or above n
+40,60,3.0,1.500,deterministic high-breakdown,robustcov DetS,False,not_applicable,requires ceil(n / 2) > p,,,,,,,0,deterministic S-estimator
+40,60,3.0,1.500,deterministic high-breakdown,robustcov DetMM,False,not_applicable,requires ceil(n / 2) > p,,,,,,,0,high-breakdown start with efficient MM refinement
+40,60,3.0,1.500,elliptical shape,robustcov TylerShape,False,not_applicable,requires n > p,,,,,,,0,unregularized affine-equivariant shape
+40,60,3.0,1.500,regularized elliptical shape,robustcov RegularizedTyler,False,ok,,0.036691,0.6030,143.4,2/2,63,,0,regularized Tyler shape
+40,60,3.0,1.500,regularized elliptical shape,robustcov KLRegularizedTyler,False,ok,,0.036860,0.6030,143.4,2/2,63,,0,KL-labelled regularized Tyler interface
+40,60,3.0,1.500,regularized elliptical shape,robustcov WieselTyler,False,ok,,0.036729,0.6030,143.4,2/2,63,,0,Wiesel-labelled regularized Tyler interface
+40,60,3.0,1.500,heavy-tail M-scatter,robustcov StudentT(df=3),False,ok,,0.030926,0.6101,177,2/2,91,,0,Student-t radial weights
+40,60,3.0,1.500,heavy-tail M-scatter,robustcov RegularizedCauchy,False,ok,,0.020420,0.5879,83.98,2/2,59,,0,redescending Cauchy-like radial weights
+40,60,3.0,1.500,experimental elliptical shape,robustcov HellingerTyler (experimental),True,ok,,0.184001,0.9577,1250,2/2,141,,0,experimental square-root shrinkage prototype
+40,60,3.0,1.500,automatic selection workflow,robustcov RobustScatterSelector,False,ok,,0.124749,0.5676,37.75,2/2,54,StudentTScatter,0,runtime includes fitting and selecting multiple candidates
+40,60,3.0,1.500,classical / shrinkage,sklearn Empirical,False,ok,,0.001153,2.5761,1.414e+18,,,,0,non-robust reference
+40,60,3.0,1.500,classical / shrinkage,sklearn LedoitWolf,False,ok,,0.000880,1.0678,7.599,,,,0,linear shrinkage reference
+40,60,3.0,1.500,classical / shrinkage,sklearn OAS,False,ok,,0.000705,1.7629,27.53,,,,0,oracle-approximating shrinkage reference
+40,60,3.0,1.500,high-breakdown subset,sklearn MinCovDet,False,not_applicable,requires default MCD support h > p,,,,,,,0,classical MCD reference
+80,20,1.0,0.250,high-breakdown subset,robustcov FastMCD,False,ok,,0.018925,1.1626,339.3,2/2,1,,0,native classical MCD
+80,20,1.0,0.250,high-breakdown regularized subset,robustcov MRCD,False,ok,,0.011868,2.5624,46.7,2/2,1,,0,regularized subset estimator for p close to or above n
+80,20,1.0,0.250,deterministic high-breakdown,robustcov DetS,False,ok,,0.101825,2.6825,200.7,2/2,32,,0,deterministic S-estimator
+80,20,1.0,0.250,deterministic high-breakdown,robustcov DetMM,False,ok,,0.211975,2.9379,200.4,2/2,41,,0,high-breakdown start with efficient MM refinement
+80,20,1.0,0.250,elliptical shape,robustcov TylerShape,False,ok,,0.003243,2.1155,87.14,2/2,22,,0,unregularized affine-equivariant shape
+80,20,1.0,0.250,regularized elliptical shape,robustcov RegularizedTyler,False,ok,,0.002402,1.3809,38.36,2/2,15,,0,regularized Tyler shape
+80,20,1.0,0.250,regularized elliptical shape,robustcov KLRegularizedTyler,False,ok,,0.002358,1.3809,38.36,2/2,15,,0,KL-labelled regularized Tyler interface
+80,20,1.0,0.250,regularized elliptical shape,robustcov WieselTyler,False,ok,,0.002336,1.3809,38.36,2/2,15,,0,Wiesel-labelled regularized Tyler interface
+80,20,1.0,0.250,heavy-tail M-scatter,robustcov StudentT(df=3),False,ok,,0.005820,1.3188,48.06,2/2,23,,0,Student-t radial weights
+80,20,1.0,0.250,heavy-tail M-scatter,robustcov RegularizedCauchy,False,ok,,0.004937,1.1588,33.96,2/2,21,,0,redescending Cauchy-like radial weights
+80,20,1.0,0.250,experimental elliptical shape,robustcov HellingerTyler (experimental),True,ok,,0.012130,1.4433,47.23,2/2,35,,0,experimental square-root shrinkage prototype
+80,20,1.0,0.250,automatic selection workflow,robustcov RobustScatterSelector,False,ok,,0.031440,1.0923,33.62,2/2,30,StudentTScatter,0,runtime includes fitting and selecting multiple candidates
+80,20,1.0,0.250,classical / shrinkage,sklearn Empirical,False,ok,,0.000816,97179.0723,2.375e+06,,,,0,non-robust reference
+80,20,1.0,0.250,classical / shrinkage,sklearn LedoitWolf,False,ok,,0.000482,21812.7333,1,,,,0,linear shrinkage reference
+80,20,1.0,0.250,classical / shrinkage,sklearn OAS,False,ok,,0.000378,94771.9788,744.2,,,,0,oracle-approximating shrinkage reference
+80,20,1.0,0.250,high-breakdown subset,sklearn MinCovDet,False,ok,,0.024438,0.9691,412.8,,,,0,classical MCD reference
+80,20,3.0,0.250,high-breakdown subset,robustcov FastMCD,False,ok,,0.018079,0.4897,144.3,2/2,1,,0,native classical MCD
+80,20,3.0,0.250,high-breakdown regularized subset,robustcov MRCD,False,ok,,0.017564,0.6034,32.47,2/2,1,,0,regularized subset estimator for p close to or above n
+80,20,3.0,0.250,deterministic high-breakdown,robustcov DetS,False,ok,,0.090594,0.8673,92.33,2/2,34,,0,deterministic S-estimator
+80,20,3.0,0.250,deterministic high-breakdown,robustcov DetMM,False,ok,,0.134138,0.8894,91.2,2/2,51,,0,high-breakdown start with efficient MM refinement
+80,20,3.0,0.250,elliptical shape,robustcov TylerShape,False,ok,,0.002624,0.5237,64.64,2/2,16,,0,unregularized affine-equivariant shape
+80,20,3.0,0.250,regularized elliptical shape,robustcov RegularizedTyler,False,ok,,0.002199,0.3673,28.3,2/2,13,,0,regularized Tyler shape
+80,20,3.0,0.250,regularized elliptical shape,robustcov KLRegularizedTyler,False,ok,,0.002164,0.3673,28.3,2/2,13,,0,KL-labelled regularized Tyler interface
+80,20,3.0,0.250,regularized elliptical shape,robustcov WieselTyler,False,ok,,0.002169,0.3673,28.3,2/2,13,,0,Wiesel-labelled regularized Tyler interface
+80,20,3.0,0.250,heavy-tail M-scatter,robustcov StudentT(df=3),False,ok,,0.004314,0.4145,38.06,2/2,17,,0,Student-t radial weights
+80,20,3.0,0.250,heavy-tail M-scatter,robustcov RegularizedCauchy,False,ok,,0.004143,0.3554,26.07,2/2,17,,0,redescending Cauchy-like radial weights
+80,20,3.0,0.250,experimental elliptical shape,robustcov HellingerTyler (experimental),True,ok,,0.008553,0.3774,34.55,2/2,23,,0,experimental square-root shrinkage prototype
+80,20,3.0,0.250,automatic selection workflow,robustcov RobustScatterSelector,False,ok,,0.025451,0.3554,26.07,2/2,24,RegularizedCauchy,0,runtime includes fitting and selecting multiple candidates
+80,20,3.0,0.250,classical / shrinkage,sklearn Empirical,False,ok,,0.000761,1.2567,108.7,,,,0,non-robust reference
+80,20,3.0,0.250,classical / shrinkage,sklearn LedoitWolf,False,ok,,0.000524,0.9461,16.4,,,,0,linear shrinkage reference
+80,20,3.0,0.250,classical / shrinkage,sklearn OAS,False,ok,,0.000398,1.0790,29.07,,,,0,oracle-approximating shrinkage reference
+80,20,3.0,0.250,high-breakdown subset,sklearn MinCovDet,False,ok,,0.024795,0.4572,143.9,,,,0,classical MCD reference
+80,60,1.0,0.750,high-breakdown subset,robustcov FastMCD,False,not_applicable,requires default MCD support h > p,,,,,,,0,native classical MCD
+80,60,1.0,0.750,high-breakdown regularized subset,robustcov MRCD,False,ok,,0.032726,2.1364,44.61,2/2,1,,0,regularized subset estimator for p close to or above n
+80,60,1.0,0.750,deterministic high-breakdown,robustcov DetS,False,not_applicable,requires ceil(n / 2) > p,,,,,,,0,deterministic S-estimator
+80,60,1.0,0.750,deterministic high-breakdown,robustcov DetMM,False,not_applicable,requires ceil(n / 2) > p,,,,,,,0,high-breakdown start with efficient MM refinement
+80,60,1.0,0.750,elliptical shape,robustcov TylerShape,False,ok,,0.050208,2.2585,1388,2/2,61,,0,unregularized affine-equivariant shape
+80,60,1.0,0.750,regularized elliptical shape,robustcov RegularizedTyler,False,ok,,0.021559,1.0503,76.23,2/2,25,,0,regularized Tyler shape
+80,60,1.0,0.750,regularized elliptical shape,robustcov KLRegularizedTyler,False,ok,,0.021571,1.0503,76.23,2/2,25,,0,KL-labelled regularized Tyler interface
+80,60,1.0,0.750,regularized elliptical shape,robustcov WieselTyler,False,ok,,0.021526,1.0503,76.23,2/2,25,,0,Wiesel-labelled regularized Tyler interface
+80,60,1.0,0.750,heavy-tail M-scatter,robustcov StudentT(df=3),False,ok,,0.014675,1.1603,116.3,2/2,38,,0,Student-t radial weights
+80,60,1.0,0.750,heavy-tail M-scatter,robustcov RegularizedCauchy,False,ok,,0.011733,0.9639,57.81,2/2,30,,0,redescending Cauchy-like radial weights
+80,60,1.0,0.750,experimental elliptical shape,robustcov HellingerTyler (experimental),True,ok,,0.185390,1.1109,214.9,2/2,119,,0,experimental square-root shrinkage prototype
+80,60,1.0,0.750,automatic selection workflow,robustcov RobustScatterSelector,False,ok,,0.098748,0.9468,57.9,2/2,43,StudentTScatter,0,runtime includes fitting and selecting multiple candidates
+80,60,1.0,0.750,classical / shrinkage,sklearn Empirical,False,ok,,0.001221,75.9592,8.143e+04,,,,0,non-robust reference
+80,60,1.0,0.750,classical / shrinkage,sklearn LedoitWolf,False,ok,,0.000993,23.3432,3.327,,,,0,linear shrinkage reference
+80,60,1.0,0.750,classical / shrinkage,sklearn OAS,False,ok,,0.000848,69.9783,219.2,,,,0,oracle-approximating shrinkage reference
+80,60,1.0,0.750,high-breakdown subset,sklearn MinCovDet,False,not_applicable,requires default MCD support h > p,,,,,,,0,classical MCD reference
+80,60,3.0,0.750,high-breakdown subset,robustcov FastMCD,False,not_applicable,requires default MCD support h > p,,,,,,,0,native classical MCD
+80,60,3.0,0.750,high-breakdown regularized subset,robustcov MRCD,False,ok,,0.033779,0.8740,42.28,2/2,1,,0,regularized subset estimator for p close to or above n
+80,60,3.0,0.750,deterministic high-breakdown,robustcov DetS,False,not_applicable,requires ceil(n / 2) > p,,,,,,,0,deterministic S-estimator
+80,60,3.0,0.750,deterministic high-breakdown,robustcov DetMM,False,not_applicable,requires ceil(n / 2) > p,,,,,,,0,high-breakdown start with efficient MM refinement
+80,60,3.0,0.750,elliptical shape,robustcov TylerShape,False,ok,,0.042903,1.0540,1915,2/2,52,,0,unregularized affine-equivariant shape
+80,60,3.0,0.750,regularized elliptical shape,robustcov RegularizedTyler,False,ok,,0.020403,0.6614,95.48,2/2,23,,0,regularized Tyler shape
+80,60,3.0,0.750,regularized elliptical shape,robustcov KLRegularizedTyler,False,ok,,0.020799,0.6614,95.48,2/2,23,,0,KL-labelled regularized Tyler interface
+80,60,3.0,0.750,regularized elliptical shape,robustcov WieselTyler,False,ok,,0.019895,0.6614,95.48,2/2,23,,0,Wiesel-labelled regularized Tyler interface
+80,60,3.0,0.750,heavy-tail M-scatter,robustcov StudentT(df=3),False,ok,,0.011840,0.7601,146.5,2/2,30,,0,Student-t radial weights
+80,60,3.0,0.750,heavy-tail M-scatter,robustcov RegularizedCauchy,False,ok,,0.010542,0.6022,71.85,2/2,26,,0,redescending Cauchy-like radial weights
+80,60,3.0,0.750,experimental elliptical shape,robustcov HellingerTyler (experimental),True,ok,,0.069378,0.7107,268.3,2/2,43,,0,experimental square-root shrinkage prototype
+80,60,3.0,0.750,automatic selection workflow,robustcov RobustScatterSelector,False,ok,,0.084310,0.6022,71.85,2/2,36,RegularizedCauchy,0,runtime includes fitting and selecting multiple candidates
+80,60,3.0,0.750,classical / shrinkage,sklearn Empirical,False,ok,,0.001223,1.9126,3214,,,,0,non-robust reference
+80,60,3.0,0.750,classical / shrinkage,sklearn LedoitWolf,False,ok,,0.001035,1.2030,17.01,,,,0,linear shrinkage reference
+80,60,3.0,0.750,classical / shrinkage,sklearn OAS,False,ok,,0.000883,1.4332,30.62,,,,0,oracle-approximating shrinkage reference
+80,60,3.0,0.750,high-breakdown subset,sklearn MinCovDet,False,not_applicable,requires default MCD support h > p,,,,,,,0,classical MCD reference

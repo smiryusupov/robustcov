@@ -1,0 +1,9 @@
++ /tmp/robustcov-ls005-venv/bin/python benchmarks/small_sample_heavy_tail.py --profile quick --repeat 2 --csv docs/_static/release_evidence/ls005/benchmarks/small_sample.csv
++ /tmp/robustcov-ls005-venv/bin/python benchmarks/benchmark_summary.py --input docs/_static/release_evidence/ls005/benchmarks/small_sample.csv --csv docs/_static/release_evidence/ls005/benchmarks/small_sample_summary.csv
++ /tmp/robustcov-ls005-venv/bin/python examples/plot_benchmark_summary.py --input docs/_static/release_evidence/ls005/benchmarks/small_sample_summary.csv --metric mean_rank --output docs/_static/release_evidence/ls005/benchmarks/small_sample_rank.png
++ /tmp/robustcov-ls005-venv/bin/python benchmarks/speed_estimators.py --profile quick --repeat 2 --csv docs/_static/release_evidence/ls005/benchmarks/speed.csv
++ /tmp/robustcov-ls005-venv/bin/python examples/plot_speed_comparison.py --input docs/_static/release_evidence/ls005/benchmarks/speed.csv --output docs/_static/release_evidence/ls005/benchmarks/speed.png
++ /tmp/robustcov-ls005-venv/bin/python benchmarks/statistical_validation.py --json-output docs/_static/release_evidence/ls005/benchmarks/statistical_validation.json
++ /tmp/robustcov-ls005-venv/bin/python examples/robust_explanations_iris.py --json-output docs/_static/release_evidence/ls005/examples/robust_explanations_iris.json --plot-output docs/_static/release_evidence/ls005/examples/robust_explanations_iris.png
+wrote release evidence manifest: docs/_static/release_evidence.json
+release evidence is current: docs/_static/release_evidence.json (8 artifacts)

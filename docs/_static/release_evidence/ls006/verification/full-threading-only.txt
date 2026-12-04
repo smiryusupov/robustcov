@@ -1,0 +1,46 @@
+........................................................................ [  7%]
+........................................................................ [ 14%]
+..............................................................ss........ [ 21%]
+........................................................................ [ 28%]
+........................................................................ [ 35%]
+........................................................................ [ 42%]
+........................................................................ [ 49%]
+........................................................................ [ 56%]
+.......s................................................................ [ 63%]
+........................................................................ [ 70%]
+........................................................................ [ 78%]
+........................................................................ [ 85%]
+........................................................................ [ 92%]
+........................................................................ [ 99%]
+.......                                                                  [100%]
+=============================== warnings summary ===============================
+tests/test_estimator_protocol.py::test_every_public_estimator_supports_clone_and_parameter_protocol[AutoRobustScatter]
+  /tmp/robustcov-ls006-test-threading-only/tests/test_estimator_protocol.py:25: DeprecationWarning: AutoRobustScatter is deprecated; use RobustScatterSelector. AutoRobustScatter is planned for removal no earlier than robustcov 0.4.0.
+    estimator = estimator_class()
+
+tests/test_estimator_protocol.py::test_every_public_estimator_supports_clone_and_parameter_protocol[AutoRobustScatter]
+  /tmp/robustcov-ls006-venv/lib/python3.14/site-packages/sklearn/base.py:131: DeprecationWarning: AutoRobustScatter is deprecated; use RobustScatterSelector. AutoRobustScatter is planned for removal no earlier than robustcov 0.4.0.
+    new_object = klass(**new_object_params)
+
+tests/test_estimator_protocol.py::test_every_public_estimator_supports_clone_and_parameter_protocol[AutoRobustAnomalyDetector]
+  /tmp/robustcov-ls006-test-threading-only/tests/test_estimator_protocol.py:25: DeprecationWarning: AutoRobustAnomalyDetector is deprecated; use RobustOutlierEnsemble. AutoRobustAnomalyDetector is planned for removal no earlier than robustcov 0.4.0.
+    estimator = estimator_class()
+
+tests/test_estimator_protocol.py::test_every_public_estimator_supports_clone_and_parameter_protocol[AutoRobustAnomalyDetector]
+  /tmp/robustcov-ls006-venv/lib/python3.14/site-packages/sklearn/base.py:131: DeprecationWarning: AutoRobustAnomalyDetector is deprecated; use RobustOutlierEnsemble. AutoRobustAnomalyDetector is planned for removal no earlier than robustcov 0.4.0.
+    new_object = klass(**new_object_params)
+
+tests/test_estimator_protocol.py::test_every_public_estimator_supports_clone_and_parameter_protocol[RobustPCA]
+  /tmp/robustcov-ls006-test-threading-only/tests/test_estimator_protocol.py:25: DeprecationWarning: RobustPCA is deprecated; use RobustScatterPCA. RobustPCA is planned for removal no earlier than robustcov 0.4.0.
+    estimator = estimator_class()
+
+tests/test_estimator_protocol.py::test_every_public_estimator_supports_clone_and_parameter_protocol[RobustPCA]
+  /tmp/robustcov-ls006-venv/lib/python3.14/site-packages/sklearn/base.py:131: DeprecationWarning: RobustPCA is deprecated; use RobustScatterPCA. RobustPCA is planned for removal no earlier than robustcov 0.4.0.
+    new_object = klass(**new_object_params)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] ../../../../../../tmp/robustcov-ls006-test-threading-only/tests/test_explain_integrations.py:29: could not import 'shap': No module named 'shap'
+SKIPPED [1] ../../../../../../tmp/robustcov-ls006-test-threading-only/tests/test_explain_integrations.py:53: could not import 'lime.lime_tabular': No module named 'lime'
+SKIPPED [1] ../../../../../../tmp/robustcov-ls006-test-threading-only/tests/test_kernel_metrics.py:68: could not import 'torch': No module named 'torch'
+1012 passed, 3 skipped, 6 warnings in 30.67s

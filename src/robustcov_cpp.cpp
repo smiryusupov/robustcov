@@ -1,6 +1,7 @@
 // Copyright 2026 Shohruh Miryusupov
 // SPDX-License-Identifier: Apache-2.0
 
+#include "openmp_compat.h"
 #include <pybind11/pybind11.h>
 #include <pybind11/numpy.h>
 #include <pybind11/stl.h>
@@ -439,31 +440,144 @@ static std::vector<int> smallest_indices(const std::vector<double>& dist, int h)
     return order;
 }
 
-static MCDCandidate run_c_steps(const Mat& X,
+// Exact-search kernels only: feature-major centered workspaces make the
+// inner loops contiguous and vectorizable. Legacy retains the old arithmetic.
+#if defined(__GNUC__) && __GNUC__ >= 11 && !defined(__clang__) && defined(__x86_64__) && !defined(_WIN32)
+__attribute__((target_clones("arch=x86-64-v4","arch=x86-64-v3","default")))
+#endif
+static Mat mcd_exact_covariance(const Mat& X, const std::vector<int>& idx,
+                                const std::vector<double>& loc) {
+    const int h=static_cast<int>(idx.size()), p=X.p;
+    if(h<=1) throw std::runtime_error("not enough points for covariance");
+    std::vector<double> z(static_cast<size_t>(h)*p);
+    for(int j=0;j<p;++j) for(int i=0;i<h;++i)
+        z[static_cast<size_t>(j)*h+i]=X(idx[i],j)-loc[j];
+    Mat C(p,p,0.0);
+    for(int j=0;j<p;++j) for(int k=0;k<=j;++k) {
+        double dot=0.; const double* a=z.data()+static_cast<size_t>(j)*h;
+        const double* b=z.data()+static_cast<size_t>(k)*h;
+#if ROBUSTCOV_HAS_OPENMP_SIMD
+#pragma omp simd reduction(+:dot)
+#endif
+        for(int i=0;i<h;++i) dot+=a[i]*b[i];
+        C(j,k)=C(k,j)=dot/(h-1);
+    }
+    return C;
+}
+
+#if defined(__GNUC__) && __GNUC__ >= 11 && !defined(__clang__) && defined(__x86_64__) && !defined(_WIN32)
+__attribute__((target_clones("arch=x86-64-v4","arch=x86-64-v3","default")))
+#endif
+static std::vector<double> mcd_exact_distances(const Mat& X,
+                    const std::vector<double>& loc,const Mat& cov) {
+    Mat L;
+    if(!cholesky_lower(cov,L)) throw std::runtime_error("singular exact C-step");
+    const int n=X.n,p=X.p;
+    std::vector<double> z(static_cast<size_t>(n)*p),d(n,0.0);
+    // Forward solve Lz = centered x, simultaneously over all observations.
+    for(int j=0;j<p;++j) {
+        double* a=z.data()+static_cast<size_t>(j)*n;
+        for(int i=0;i<n;++i) a[i]=X(i,j)-loc[j];
+        for(int k=0;k<j;++k) {
+            const double b=L(j,k); const double* v=z.data()+static_cast<size_t>(k)*n;
+#if ROBUSTCOV_HAS_OPENMP_SIMD
+#pragma omp simd
+#endif
+            for(int i=0;i<n;++i) a[i]-=b*v[i];
+        }
+        const double inv=1.0/L(j,j);
+#if ROBUSTCOV_HAS_OPENMP_SIMD
+#pragma omp simd
+#endif
+        for(int i=0;i<n;++i) {a[i]*=inv; d[i]+=a[i]*a[i];}
+    }
+    return d;
+}
+
+// Tiled exact solve for large search workloads. The feature-major input is
+// constructed once per fit and shared read-only by all candidate threads.
+// A candidate owns its scratch, reused across C-steps. Within each observation
+// the same forward-substitution and squared-norm arithmetic is performed in
+// the same order as mcd_exact_distances. No search policy is changed.
+#if defined(__GNUC__) && __GNUC__ >= 11 && !defined(__clang__) && defined(__x86_64__) && !defined(_WIN32)
+__attribute__((target_clones("arch=x86-64-v4","arch=x86-64-v3","default")))
+#endif
+static std::vector<double> mcd_exact_distances_tiled(const Mat& Xt,
+                    const std::vector<double>& loc,const Mat& cov,
+                    std::vector<double>& scratch) {
+    Mat L;
+    if(!cholesky_lower(cov,L)) throw std::runtime_error("singular exact C-step");
+    const int n=Xt.p,p=Xt.n;
+    constexpr int tile=128;
+    scratch.resize(static_cast<size_t>(tile)*p);
+    std::vector<double> d(n,0.0);
+    for(int start=0;start<n;) {
+        const int count=std::min(tile,n-start);
+        for(int j=0;j<p;++j) {
+            double* a=scratch.data()+static_cast<size_t>(j)*tile;
+            const double* x=Xt.a.data()+static_cast<size_t>(j)*n+start;
+            const double center=loc[j];
+#if ROBUSTCOV_HAS_OPENMP_SIMD
+#pragma omp simd
+#endif
+            for(int i=0;i<count;++i) a[i]=x[i]-center;
+            for(int k=0;k<j;++k) {
+                const double b=L(j,k);
+                const double* v=scratch.data()+static_cast<size_t>(k)*tile;
+#if ROBUSTCOV_HAS_OPENMP_SIMD
+#pragma omp simd
+#endif
+                for(int i=0;i<count;++i) a[i]-=b*v[i];
+            }
+            const double inv=1.0/L(j,j);
+            double* dst=d.data()+start;
+#if ROBUSTCOV_HAS_OPENMP_SIMD
+#pragma omp simd
+#endif
+            for(int i=0;i<count;++i) {a[i]*=inv; dst[i]+=a[i]*a[i];}
+        }
+        start+=count;
+    }
+    return d;
+}
+
+static MCDCandidate run_c_steps(const Mat& X, const Mat& Xt,
                                 std::vector<int> idx,
                                 int h,
                                 int max_steps,
                                 double tol,
-                                double ridge) {
+                                double ridge, bool exact = false) {
     if (max_steps < 1) throw std::invalid_argument("C-step count must be positive");
 
     MCDCandidate cand;
     std::vector<double> loc = column_mean(X, &idx);
-    Mat cov = covariance_from_indices(X, idx, loc, ridge);
-    double prev_ld = logdet_spd(cov);
+    Mat cov = exact ? mcd_exact_covariance(X,idx,loc) : covariance_from_indices(X, idx, loc, ridge);
+    auto objective = [&](const Mat& C, int size) {
+        if (!exact) return logdet_spd(C);
+        Mat L;
+        if (!cholesky_lower(C, L)) return std::numeric_limits<double>::infinity();
+        double v = 0.0;
+        for (int j=0; j<X.p; ++j) v += 2.0 * std::log(L(j,j));
+        return v + X.p * std::log(static_cast<double>(size-1)/size);
+    };
+    double prev_ld = objective(cov, static_cast<int>(idx.size()));
+    if (exact && !std::isfinite(prev_ld)) throw std::runtime_error("singular raw MCD start");
 
     int step = 0;
     bool converged = false;
+    std::vector<double> distance_scratch;
     for (; step < max_steps; ++step) {
-        Mat P;
-        try { P = inverse_spd(cov); }
-        catch (...) { break; }
-        std::vector<double> dist = mahalanobis2(X, loc, P);
+        std::vector<double> dist;
+        try {
+            if(exact) dist=Xt.n ? mcd_exact_distances_tiled(Xt,loc,cov,distance_scratch) : mcd_exact_distances(X,loc,cov);
+            else dist=mahalanobis2(X,loc,inverse_spd(cov));
+        } catch (...) { break; }
         std::vector<int> next_idx = smallest_indices(dist, h);
         std::vector<double> next_loc = column_mean(X, &next_idx);
-        Mat next_cov = covariance_from_indices(X, next_idx, next_loc, ridge);
-        double ld = logdet_spd(next_cov);
+        Mat next_cov = exact ? mcd_exact_covariance(X,next_idx,next_loc) : covariance_from_indices(X, next_idx, next_loc, ridge);
+        double ld = objective(next_cov, h);
         if (!std::isfinite(ld)) break;
+        if (exact && static_cast<int>(idx.size()) == h && ld > prev_ld + 1e-10) break;
 
         idx = std::move(next_idx);
         loc = std::move(next_loc);
@@ -478,7 +592,7 @@ static MCDCandidate run_c_steps(const Mat& X,
         // of the ridge term, so do not abort; simply continue from the new subset.
         prev_ld = ld;
     }
-    cand.logdet = logdet_spd(cov);
+    cand.logdet = objective(cov, static_cast<int>(idx.size()));
     cand.iterations = step;
     cand.converged = converged;
     cand.idx = std::move(idx);
@@ -542,7 +656,7 @@ static FastMCDParameters validate_fast_mcd_parameters(
     int initial_c_steps,
     double raw_consistency_factor,
     double reweight_cutoff,
-    double reweight_consistency_factor
+    double reweight_consistency_factor, bool ceil_h = false
 ) {
     const int n = X.n;
     const int p = X.p;
@@ -565,7 +679,7 @@ static FastMCDParameters validate_fast_mcd_parameters(
         throw std::invalid_argument("reweight_consistency_factor must be finite and positive");
 
     int h;
-    if (support_fraction < 0.0) h = (n + p + 1) / 2;
+    if (support_fraction < 0.0) h = (n + p + 1 + (ceil_h ? 1 : 0)) / 2;
     else h = static_cast<int>(std::floor(support_fraction * n));
     h = std::max(p + 1, std::min(h, n));
 
@@ -590,13 +704,13 @@ static void retain_mcd_candidate(
 }
 
 static std::vector<MCDCandidate> initialize_mcd_candidates(
-    const Mat& X,
+    const Mat& X, const Mat& Xt,
     int h,
     int n_init,
     int n_best,
     int initial_c_steps,
     double tol,
-    std::uint64_t seed
+    std::uint64_t seed, bool exact = false, bool full_starts = false, int extra_full_starts = 0
 ) {
     std::vector<MCDCandidate> pool;
     pool.reserve(checked_product(static_cast<size_t>(n_init), 1, "n_init") + 4);
@@ -606,7 +720,7 @@ static std::vector<MCDCandidate> initialize_mcd_candidates(
     try {
         retain_mcd_candidate(
             pool,
-            run_c_steps(X, deterministic_median_start(X, h), h, initial_c_steps, tol, 1e-7),
+            run_c_steps(X, Xt, deterministic_median_start(X, h), h, initial_c_steps, tol, exact ? 0.0 : 1e-7, exact),
             h,
             n_best
         );
@@ -624,24 +738,37 @@ static std::vector<MCDCandidate> initialize_mcd_candidates(
     random_starts.reserve(static_cast<size_t>(n_init));
     for (int init = 0; init < n_init; ++init) {
         std::shuffle(all.begin(), all.end(), rng);
-        random_starts.emplace_back(all.begin(), all.begin() + elemental_size);
+        random_starts.emplace_back(all.begin(), all.begin() + (full_starts ? h : elemental_size));
     }
 
-    std::vector<MCDCandidate> random_candidates(static_cast<size_t>(n_init));
-    std::vector<unsigned char> random_ok(static_cast<size_t>(n_init), 0);
+    // Hybrid full-h family preserves the original full-only random stream.
+    // Each family retains its top objective-ranked finalists. The union
+    // competes in polishing, so adding elemental starts cannot evict the
+    // previous full-h finalists (including its deterministic median start).
+    if (extra_full_starts < 0 || (full_starts && extra_full_starts != 0))
+        throw std::invalid_argument("invalid hybrid full-start count");
+    rng.seed(seed);
+    std::iota(all.begin(), all.end(), 0);
+    for (int init = 0; init < extra_full_starts; ++init) {
+        std::shuffle(all.begin(), all.end(), rng);
+        random_starts.emplace_back(all.begin(), all.begin() + h);
+    }
+    const int total_starts = n_init + extra_full_starts;
+    std::vector<MCDCandidate> random_candidates(static_cast<size_t>(total_starts));
+    std::vector<unsigned char> random_ok(static_cast<size_t>(total_starts), 0);
 #ifdef _OPENMP
-    const int init_threads = effective_threads_cpp(n_init, 4);
+    const int init_threads = effective_threads_cpp(total_starts, 4);
 #pragma omp parallel for schedule(dynamic) num_threads(init_threads) if(init_threads > 1)
 #endif
-    for (int init = 0; init < n_init; ++init) {
+    for (int init = 0; init < total_starts; ++init) {
         try {
             MCDCandidate candidate = run_c_steps(
-                X,
+                X, Xt,
                 random_starts[static_cast<size_t>(init)],
                 h,
                 initial_c_steps,
                 tol,
-                1e-7
+                exact ? 0.0 : 1e-7, exact
             );
             if (std::isfinite(candidate.logdet) && static_cast<int>(candidate.idx.size()) == h) {
                 random_candidates[static_cast<size_t>(init)] = std::move(candidate);
@@ -651,10 +778,11 @@ static std::vector<MCDCandidate> initialize_mcd_candidates(
             // Singular elemental starts are expected occasionally; skip them.
         }
     }
-    for (int init = 0; init < n_init; ++init) {
+    std::vector<MCDCandidate> elemental_pool;
+    for (int init = 0; init < total_starts; ++init) {
         if (random_ok[static_cast<size_t>(init)]) {
             retain_mcd_candidate(
-                pool,
+                (extra_full_starts > 0 && init < n_init) ? elemental_pool : pool,
                 std::move(random_candidates[static_cast<size_t>(init)]),
                 h,
                 n_best
@@ -662,16 +790,17 @@ static std::vector<MCDCandidate> initialize_mcd_candidates(
         }
     }
 
+    for (auto& candidate : elemental_pool) pool.push_back(std::move(candidate));
     if (pool.empty()) throw std::runtime_error("FastMCD failed to find a valid initial subset");
     return pool;
 }
 
 static MCDCandidate polish_mcd_candidates(
-    const Mat& X,
+    const Mat& X, const Mat& Xt,
     const std::vector<MCDCandidate>& pool,
     int h,
     int max_iter,
-    double tol
+    double tol, bool exact = false
 ) {
     std::vector<MCDCandidate> polished_pool(pool.size());
     std::vector<unsigned char> polished_ok(pool.size(), 0);
@@ -682,12 +811,12 @@ static MCDCandidate polish_mcd_candidates(
     for (int candidate_index = 0; candidate_index < static_cast<int>(pool.size()); ++candidate_index) {
         try {
             polished_pool[static_cast<size_t>(candidate_index)] = run_c_steps(
-                X,
+                X, Xt,
                 pool[static_cast<size_t>(candidate_index)].idx,
                 h,
                 max_iter,
                 tol,
-                1e-9
+                exact ? 0.0 : 1e-9, exact
             );
             polished_ok[static_cast<size_t>(candidate_index)] = 1;
         } catch (...) {}
@@ -807,7 +936,7 @@ static py::dict fit_fast_mcd_cpp(py::array_t<double, py::array::c_style | py::ar
                                  double tol, bool reweight, std::uint64_t seed,
                                  int n_best, int initial_c_steps,
                                  double raw_consistency_factor, double reweight_cutoff,
-                                 double reweight_consistency_factor) {
+                                 double reweight_consistency_factor, bool exact, bool full_starts, bool ceil_h, int extra_full_starts) {
     Mat X = numpy_to_mat(arr);
     const FastMCDParameters parameters = validate_fast_mcd_parameters(
         X,
@@ -819,23 +948,31 @@ static py::dict fit_fast_mcd_cpp(py::array_t<double, py::array::c_style | py::ar
         initial_c_steps,
         raw_consistency_factor,
         reweight_cutoff,
-        reweight_consistency_factor
+        reweight_consistency_factor, ceil_h
     );
+    // Keep the original small-workload route: copying the full input is
+    // not justified there. The threshold is computational, not statistical.
+    Mat Xt;
+    if (exact && X.n >= 2048 && X.p >= 16) {
+        Xt = Mat(X.p, X.n);
+        for (int j=0; j<X.p; ++j)
+            for (int i=0; i<X.n; ++i) Xt(j,i)=X(i,j);
+    }
     std::vector<MCDCandidate> initial_candidates = initialize_mcd_candidates(
-        X,
+        X, Xt,
         parameters.h,
         n_init,
         parameters.n_best,
         initial_c_steps,
         tol,
-        seed
+        seed, exact, full_starts, extra_full_starts
     );
     MCDCandidate best = polish_mcd_candidates(
-        X,
+        X, Xt,
         initial_candidates,
         parameters.h,
         max_iter,
-        tol
+        tol, exact
     );
     FastMCDResult result = calibrate_and_reweight_mcd(
         X,
@@ -1274,5 +1411,7 @@ PYBIND11_MODULE(_robustcov_cpp, m) {
           py::arg("n_best")=10, py::arg("initial_c_steps")=2,
           py::arg("raw_consistency_factor")=-1.0,
           py::arg("reweight_cutoff")=-1.0,
-          py::arg("reweight_consistency_factor")=-1.0);
+          py::arg("reweight_consistency_factor")=-1.0, py::arg("exact")=false,
+          py::arg("full_starts")=false, py::arg("ceil_h")=false,
+          py::arg("extra_full_starts")=0);
 }

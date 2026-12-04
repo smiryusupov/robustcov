@@ -49,6 +49,16 @@ STATUS_LABELS: Mapping[str, str] = {
 
 
 REFERENCE_CATALOG: Mapping[str, Reference] = {
+    "rousseeuw_vandenbossche_2018": Reference(
+        "rousseeuw_vandenbossche_2018", "Rousseeuw & Van den Bossche (2018)",
+        "Detecting Deviating Data Cells. Technometrics 60(2), 135–145.",
+        "https://doi.org/10.1080/00401706.2017.1340909",
+    ),
+    "maronna_zamar_2002": Reference(
+        "maronna_zamar_2002", "Maronna & Zamar (2002)",
+        "R. A. Maronna and R. H. Zamar. Robust Estimates of Location and Dispersion for High-Dimensional Datasets. Technometrics 44(4), 307–317, 2002.",
+        "https://doi.org/10.1198/004017002188618509",
+    ),
     "amari_1995": Reference(
         "amari_1995",
         "Amari (1995)",
@@ -393,6 +403,13 @@ METHOD_PROVENANCE: Mapping[str, MethodProvenance] = {
         "The objective and kernel C-steps follow KMRCD, while initialization differs from the reference MATLAB implementation.",
         ("KernelMRCD", "KernelMinimumRegularizedCovarianceDeterminant"),
     ),
+    "OGK": _entry(
+        "OGK", "Rowwise covariance", "literature_adaptation",
+        "Orthogonalized Gnanadesikan–Kettenring covariance estimation.",
+        ("maronna_zamar_2002",),
+        "Python tau-scale, orthogonalization and hard reweighting.",
+        "Explicit Gaussian calibration of tau scale and reweighted covariance; positive MAD and full-rank domain; external R parity pending.",
+    ),
     "DetS": _entry(
         "DetS", "Rowwise covariance", "literature_adaptation",
         "Deterministic high-breakdown S-estimation of multivariate location and scatter.",
@@ -430,12 +447,19 @@ METHOD_PROVENANCE: Mapping[str, MethodProvenance] = {
         "Reusable weight-function interface, stable regularization, optimized contractions, diagnostics, and fitted-estimator protocol.",
         "This is package infrastructure rather than a single named statistical estimator.",
     ),
+    "StudentTMaximumLikelihood": _entry(
+        "StudentTMaximumLikelihood", "Heavy-tail covariance", "literature_implementation",
+        "Exact multivariate-t location and scatter likelihood, fixed df or bounded ECME.",
+        ("lange_etal_1989",),
+        "Pure Python EM/ECME; no ridge or trace constraint in likelihood fitting.",
+        "Local optimizer; covariance exists only for df > 2. Bounded df and convergence are reported.",
+    ),
     "StudentTScatter": _entry(
-        "StudentTScatter", "Heavy-tail covariance", "literature_implementation",
-        "Student-t maximum-likelihood/M-estimation of location and scatter.",
+        "StudentTScatter", "Heavy-tail covariance", "literature_adaptation",
+        "Student-t-inspired M-estimation with radial-median standardized weights.",
         ("lange_etal_1989", "maronna_1976"),
         "Regularized complete-fit implementation, convergence diagnostics, stable small-scale behavior, and common estimator API.",
-        "The optional ridge term is a robustcov extension to the unregularized Student-t likelihood updates.",
+        "Radial-median weight standardization and optional ridge are adaptations; use StudentTMaximumLikelihood for exact t likelihood.",
     ),
     "RegularizedCauchy": _entry(
         "RegularizedCauchy", "Heavy-tail covariance", "literature_adaptation",
@@ -464,6 +488,13 @@ METHOD_PROVENANCE: Mapping[str, MethodProvenance] = {
         ("maronna_1976", "tyler_1987", "ollila_tyler_2014"),
         "An experimental weight-function implementation in the common M-scatter framework, with validation and benchmark visibility.",
         "No claim is made that this class exactly reproduces a named published Hellinger-Tyler algorithm; it remains experimental.",
+    ),
+    "DDC": _entry(
+        "DDC", "Cellwise detection and imputation", "literature_adaptation",
+        "Robust pairwise prediction and cell residual flagging.",
+        ("rousseeuw_vandenbossche_2018",),
+        "Python implementation of the eight-step construction and robust primitives.",
+        "Leave-target-out by default; optional self predictor. Degenerate columns rejected; no preprocessing or repeat passes. External R parity pending.",
     ),
     "CellMCD": _entry(
         "CellMCD", "Cellwise covariance", "literature_adaptation",
@@ -721,10 +752,10 @@ EXPERIMENTAL_ESTIMATOR_PROVENANCE_NAMES = (
 
 
 PUBLIC_ESTIMATOR_PROVENANCE_NAMES = (
-    "FastMCD", "MRCD", "KMRCD", "DetS", "DetMM", "TylerShape",
-    "RegularizedTyler", "IterativeMScatter", "StudentTScatter",
+    "FastMCD", "MRCD", "KMRCD", "DetS", "DetMM", "OGK", "TylerShape",
+    "RegularizedTyler", "IterativeMScatter", "StudentTScatter", "StudentTMaximumLikelihood",
     "RegularizedCauchy", "KLRegularizedTyler", "WieselTyler",
-    "HellingerRegularizedTyler", "CellMCD", "CellRCov", "MatrixMCD",
+    "HellingerRegularizedTyler", "DDC", "CellMCD", "CellRCov", "MatrixMCD",
     "PrincipalComponentPursuit", "RobustScatterPCA", "DensityPowerRobustPCA", "CellPCA", "SparseCellPCA",
     "RobustMultilinearPCA", "RobustGraphicalLasso", "SGLASSO",
     "TwoScatterICA", "SOBI", "RobustSOBI", "RobustFactorModel",

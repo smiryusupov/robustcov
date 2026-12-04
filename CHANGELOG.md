@@ -2,6 +2,41 @@
 
 ## Unreleased
 
+### Portability and documentation
+
+- Generate LS006 release evidence from the committed portability correction, archive the LS005 manifest without altering its artifacts, and record native, numerical and strict Sphinx checks separately from pending Windows CI.
+- Separate OpenMP threading from SIMD capability. Standard MSVC OpenMP 2.0 builds retain native candidate-level parallelism and use ordinary loops at SIMD sites; compilers advertising OpenMP 4.0 or newer retain SIMD. No experimental OpenMP runtime or fast-math flags are required. The accepted FastMCD loops, routing and statistical search contract are unchanged.
+- Fix literal fitted-attribute markup in the StudentTMaximumLikelihood docstring and the release-candidate title underline in the Sphinx changelog, without changing estimator behavior or historical release text.
+
+### Performance
+
+- Retain the independently accepted FastMCD exact-distance optimization: large exact-search workloads (`n >= 2048`, `p >= 16`) use candidate-local 128-row tiles. Search budgets, support selection, calibration and statistical contracts are unchanged. The registered LS001 workload achieved a previously accepted local 1.292× speedup with exact search preservation; this historical result is not a portable performance guarantee or a new LS005 measurement.
+
+### Fixed
+
+- Validate finite, real, symmetric, numerically positive-definite inputs to SPD utilities without an absolute eigenvalue floor; reject invalid matrices instead of clipping eigenvalues or silently regularizing them. Preserve the documented relative symmetry tolerance and rank-deficient PSD Tyler-update behavior where mathematically permitted.
+- Require finite real scalar matrix powers and geodesic parameters, and reject boolean trace targets, including zero-dimensional boolean arrays. Reject nonrepresentable SPD outputs rather than returning infinities or singular underflows; handle representable extreme-scale powers, logarithms and exponentials with spectral scaling.
+- Carry endpoint scale through logarithmic spectral weights and final congruence reconstruction in SPD geodesics. Representable extrapolations and constant geodesics with large finite parameters now succeed; genuinely nonrepresentable outputs still raise numerical errors. Numerical factorization and spectral-resolution limits remain for ill-conditioned inputs.
+- Restore the required Unreleased section and regenerate current release evidence from the accepted LS004 numerical implementation. Preserve the previous manifest and its artifacts as historical evidence, with LS001–LS005 provenance recorded separately. No package-version or public-API declaration changes.
+
+## 0.3.0rc1 (release candidate)
+
+### Behaviour changes
+
+- TylerShape and RegularizedTyler now default to Euclidean spatial-median centring. Restore previous behaviour with `TylerShape(center_method="mean")` or `RegularizedTyler(center_method="mean")`; `assume_centered=True` still bypasses location estimation. The shared alias implementations inherit the default. Spatial median loses general affine equivariance.
+
+- FastMCD now defaults to improved hybrid search and automatic Pison finite-sample correction when eligible. Restore both previous settings with `FastMCD(search="legacy", reweight_calibration="asymptotic")`. The improved search can be retained while disabling Pison with `reweight_calibration="asymptotic"`. No global optimum guarantee.
+
+### Added and fixed
+
+- Stable tier limited to the 17 canonical estimator interfaces exercised in Chapters 5–9 and R2, including identified nested estimators. All other non-experimental exports (including aliases, utility and result classes, and future-chapter classes) are provisional; existing experimental interfaces remain experimental. The chooser lists chapter/study evidence.
+
+- Release candidate version 0.3.0rc1 in project/runtime/API/citation declarations; release rehearsal tests use the same version and reject mismatched tags.
+
+- FastMCD now rejects n <= p before calibration with an explicit insufficient-rows diagnostic (including empty complete-case samples).
+
+- Public classes: `StudentTMaximumLikelihood`, `OGK`, `DDC`. Exact t uses local EM/ECME (covariance undefined at df <= 2); OGK and DDC are literature adaptations with external R parity outstanding.
+
 ### Changed
 
 - Added unambiguous canonical names for three provisional composite workflows: `RobustScatterPCA`, `RobustScatterSelector`, and `RobustOutlierEnsemble`. Method provenance now treats these names as canonical and describes the anomaly workflow as an ensemble rather than a selector.

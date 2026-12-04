@@ -39,3 +39,15 @@ Estimator selection
 
 .. automodule:: robustcov.auto
    :members:
+
+Exact multivariate-t likelihood
+-------------------------------
+
+.. autoclass:: robustcov.StudentTMaximumLikelihood
+   :members:
+
+Orthogonalized GK
+-----------------
+
+.. autoclass:: robustcov.OGK
+   :members:

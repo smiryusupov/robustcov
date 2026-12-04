@@ -48,18 +48,24 @@ Stable
 ~~~~~~
 
 Stable names are intended to remain available with recognizable constructor and
-fitted-attribute contracts. Changes follow the deprecation policy below. This
-tier currently contains the mature core covariance interfaces,
-``PrincipalComponentPursuit``, ``RobustOutlierDetector``, and native-thread
-control helpers.
+fitted-attribute contracts. Changes follow the deprecation policy below. The
+0.3.0rc1 stable tier is limited to 17 canonical estimator interfaces exercised
+in Chapters 5--9 and the R2 studies (including explicitly identified nested
+estimators). Canonical names follow the method provenance registry, rather than
+Python class implementation names. Aliases, result classes, utility functions
+and interfaces mapped only to future chapters are provisional. Existing
+experimental interfaces retain their stricter experimental classification.
+Stability is an API commitment, not a claim of external numerical parity or
+statistical dominance. See :doc:`choosing_estimator` for the chapter-by-chapter
+list and statistical restrictions.
 
 Provisional
 ~~~~~~~~~~~
 
 Provisional names are supported public APIs, but details may evolve before 1.0.
 They still require changelog entries and a compatibility path when practical.
-Most structured estimators, workflow composites, plotting helpers, and newer PCA
-or precision APIs are currently provisional.
+Every other non-experimental top-level export remains provisional, including
+compatibility aliases of stable estimators.
 
 Experimental
 ~~~~~~~~~~~~

@@ -95,3 +95,92 @@ def test_tyler_objective_is_scale_invariant():
     obj2 = tyler_objective(4.0 * S, X, normalize=None)
 
     assert obj1 == pytest.approx(obj2)
+
+
+@pytest.mark.parametrize("bad", [
+    np.diag([3., -1., -1.]), np.diag([1., 1., 0.]), -np.eye(3),
+    np.zeros((3, 3)), np.empty((0, 0)), np.ones((2, 3)),
+    np.array([[1., .8], [.1, 1.]]), np.diag([1., np.nan]),
+    np.diag([1., np.inf]),
+])
+@pytest.mark.parametrize("fn", [trace_normalize, det_normalize, spd_log,
+                                  lambda s: spd_power(s, .5)])
+def test_spd_rejects_outside_domain(bad, fn):
+    with pytest.raises(ValueError):
+        fn(bad)
+
+
+@pytest.mark.parametrize("normalize", [None, "trace", "det"])
+@pytest.mark.parametrize("fn", [tyler_objective, tyler_fixed_point_residual])
+def test_tyler_rejects_indefinite_even_with_positive_observed_forms(normalize, fn):
+    S = np.diag([3., -1., -1.])
+    X = np.array([[1., 0., 0.], [-1., 0., 0.], [2., .1, .1], [-2., -.1, -.1]])
+    with pytest.raises(ValueError):
+        fn(S, X, normalize=normalize)
+
+
+@pytest.mark.parametrize("target", [0, -1, 2.5, np.nan, np.inf, True, [2]])
+def test_trace_target_validation(target):
+    with pytest.raises(ValueError):
+        trace_normalize(_spd(), target)
+
+
+@pytest.mark.parametrize("scale", [1e-250, 1e-100, 1e100, 1e250])
+def test_scaled_spd_domain_and_shape(scale):
+    A = _spd()
+    S = scale*A
+    np.testing.assert_allclose(trace_normalize(S), trace_normalize(A), rtol=1e-12)
+    np.testing.assert_allclose(det_normalize(S), det_normalize(A), rtol=1e-12)
+    root = spd_power(S, .5)
+    np.testing.assert_allclose((root @ root)/scale, A, rtol=1e-12)
+    X = np.array([[1., 0.], [0., 1.], [-1., 0.], [0., -1.]])
+    assert tyler_objective(S, X, normalize=None) == pytest.approx(tyler_objective(A, X, normalize=None), abs=1e-12)
+    assert tyler_fixed_point_residual(S, X, normalize=None) == pytest.approx(tyler_fixed_point_residual(A, X, normalize=None))
+    assert tyler_fixed_point_residual(S, X, normalize=None, relative=False)/scale == pytest.approx(tyler_fixed_point_residual(A, X, normalize=None, relative=False))
+
+
+def test_rank_deficient_tyler_update_is_allowed_for_trace_and_none():
+    X = np.array([[1., 1.], [-1., -1.]])
+    assert tyler_fixed_point_residual(np.eye(2), X, normalize="trace") == pytest.approx(1.0)
+    assert tyler_fixed_point_residual(np.eye(2), X, normalize=None) == pytest.approx(1.0)
+    with pytest.raises(ValueError, match="full-rank"):
+        tyler_fixed_point_residual(np.eye(2), X, normalize="det")
+
+
+@pytest.mark.parametrize("fn", [tyler_objective, tyler_fixed_point_residual])
+def test_tyler_data_and_center_domain(fn):
+    for X, loc in [(np.empty((0,2)), None), (np.empty((2,0)), None),
+                   (np.eye(2), [np.inf,0]), (np.eye(2), [1.,0.]),
+                   (np.eye(2), [1.])]:
+        with pytest.raises(ValueError):
+            fn(np.eye(2), X, location=loc)
+
+
+def test_symmetry_tolerance_is_relative_not_absolute():
+    A = _spd()
+    A[0,1] += 1e-14
+    np.testing.assert_allclose(trace_normalize(A), trace_normalize(.5*(A+A.T)))
+    with pytest.raises(ValueError, match="symmetric"):
+        trace_normalize(1e-200*np.array([[1., .2], [0., 1.]]))
+
+
+def test_extreme_trace_normalization():
+    np.testing.assert_allclose(trace_normalize(np.eye(2)*1e308), np.eye(2))
+    np.testing.assert_allclose(trace_normalize(np.eye(2)*1e-310), np.eye(2))
+
+
+def test_spd_rejects_complex_input_without_discarding_imaginary_part():
+    with pytest.raises(ValueError, match="real"):
+        trace_normalize(np.eye(2, dtype=complex) + 1j*np.eye(2))
+
+
+def test_spd_rejects_nonrepresentable_normalized_result():
+    # Normalization to trace one underflows the smallest diagonal to zero.
+    S = np.diag([np.nextafter(0., 1.), 1., 1.])
+    with pytest.raises(ValueError, match="positive definite"):
+        trace_normalize(S, 1)
+
+
+def test_tyler_det_residual_rank_screen_uses_directions_not_radii():
+    X = np.array([[1e-100, 0.], [0., 1e100]])
+    assert tyler_fixed_point_residual(np.eye(2), X, normalize="det") == pytest.approx(0.0, abs=1e-12)

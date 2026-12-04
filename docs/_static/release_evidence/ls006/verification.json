@@ -1,0 +1,450 @@
+{
+  "accepted_parent": "9beae22e07e01620ada5c2178f1e8feb5592b4e2",
+  "build_commands": {
+    "off": "/tmp/robustcov-ls006-venv/bin/python -m pip wheel -v --no-build-isolation --no-deps /tmp/robustcov-ls006 --wheel-dir /tmp/robustcov-ls006-wheels/off -Cbuild-dir=/tmp/robustcov-ls006-build-off -Ccmake.define.CMAKE_DISABLE_FIND_PACKAGE_OpenMP=TRUE",
+    "on": "/tmp/robustcov-ls006-venv/bin/python -m pip wheel -v --no-build-isolation --no-deps /tmp/robustcov-ls006 --wheel-dir /tmp/robustcov-ls006-wheels/on -Cbuild-dir=/tmp/robustcov-ls006-build-on",
+    "threading-only": "/tmp/robustcov-ls006-venv/bin/python -m pip wheel -v --no-build-isolation --no-deps /tmp/robustcov-ls006 --wheel-dir /tmp/robustcov-ls006-wheels/threading-only -Cbuild-dir=/tmp/robustcov-ls006-build-threading-only -Ccmake.define.ROBUSTCOV_ENABLE_OPENMP_SIMD=OFF"
+  },
+  "commit_procedure": "Implementation committed before evidence generation per RELEASE.md. The enclosing subsequent evidence commit retains implementation_revision as its parent; no amend, rebase or history rewrite.",
+  "committed_implementation_revision": "a328727039cfced2ee37ad0ca911ffaeb3f36216",
+  "compiler_policy": {
+    "SIMD": "All six directives use ROBUSTCOV_HAS_OPENMP_SIMD, enabled only for _OPENMP >= 201307 and absent ROBUSTCOV_DISABLE_OPENMP_SIMD.",
+    "experimental_runtime_requested": false,
+    "fast_math_added": false,
+    "new_native_api_bindings": false,
+    "no_OpenMP_build_option": "CMAKE_DISABLE_FIND_PACKAGE_OpenMP=TRUE",
+    "ordinary_loop_build_option": "ROBUSTCOV_ENABLE_OPENMP_SIMD=OFF",
+    "threading": "Existing _OPENMP guards and CMake OpenMP::OpenMP_CXX linkage unchanged; standard MSVC /openmp remains supported."
+  },
+  "current_source_tree_sha256": "da200f0e7e3dd28354b0381784de01b5917d36dd7444263de19c12c46a165018",
+  "environment": {
+    "compiler": "c++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "numpy": "2.5.5",
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+    "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+    "scipy": "1.18.1"
+  },
+  "evidence_generation": {
+    "active_manifest_sha256": "a1cc4301365e7c49ce235b04b2bc82a4ecb0e4f5314ad5d474268fa41da4d51f",
+    "command": "/tmp/robustcov-ls006-venv/bin/python scripts/generate_release_evidence.py --source-revision a328727039cfced2ee37ad0ca911ffaeb3f36216 --benchmark-dir docs/_static/release_evidence/ls006/benchmarks --example-dir docs/_static/release_evidence/ls006/examples",
+    "exit_code": 0,
+    "fresh_artifacts": 8,
+    "registered_FastMCD_performance_campaign_repeated": false,
+    "source_revision": "a328727039cfced2ee37ad0ca911ffaeb3f36216",
+    "statistical_validation_passed": true
+  },
+  "full_regression": {
+    "all_old_LS005_case_outcomes_preserved": true,
+    "commands": {
+      "off": "PYTHONPATH=/tmp/robustcov-ls006-test-off OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=2 MPLCONFIGDIR=/tmp/robustcov-ls006-mpl-off /tmp/robustcov-ls006-venv/bin/python -m pytest /tmp/robustcov-ls006-test-off/tests -q --basetemp=/tmp/robustcov-ls006-full-off --junitxml=outputs/ls006/full-off.xml",
+      "on": "PYTHONPATH=/tmp/robustcov-ls006-evidence OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=2 MPLCONFIGDIR=/tmp/robustcov-ls006-mpl-on /tmp/robustcov-ls006-venv/bin/python -m pytest /tmp/robustcov-ls006-evidence/tests -q --basetemp=/tmp/robustcov-ls006-full-on --junitxml=outputs/ls006/full-on.xml",
+      "threading-only": "PYTHONPATH=/tmp/robustcov-ls006-test-threading-only OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=2 MPLCONFIGDIR=/tmp/robustcov-ls006-mpl-threading-only /tmp/robustcov-ls006-venv/bin/python -m pytest /tmp/robustcov-ls006-test-threading-only/tests -q --basetemp=/tmp/robustcov-ls006-full-threading-only --junitxml=outputs/ls006/full-threading-only.xml"
+    },
+    "deprecation_warnings_per_suite": 6,
+    "durations_seconds": {
+      "off": 31.29,
+      "on": 30.54,
+      "threading-only": 30.67
+    },
+    "new_passing_compiler_probe_tests": {
+      "tests.test_native_kernels::test_openmp_threading_and_simd_capabilities_compile_independently[serial]": "passed",
+      "tests.test_native_kernels::test_openmp_threading_and_simd_capabilities_compile_independently[threading]": "passed"
+    },
+    "results": {
+      "off": {
+        "error": 0,
+        "failure": 0,
+        "passed": 1012,
+        "skipped": 3
+      },
+      "on": {
+        "error": 0,
+        "failure": 0,
+        "passed": 1012,
+        "skipped": 3
+      },
+      "threading-only": {
+        "error": 0,
+        "failure": 0,
+        "passed": 1012,
+        "skipped": 3
+      }
+    },
+    "thread_environment": {
+      "MKL_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "2",
+      "OPENBLAS_NUM_THREADS": "1"
+    }
+  },
+  "geometry": {
+    "existing_geometry_tests_passed_per_suite": 349,
+    "focused_native_MCD_geometry_tests": 378,
+    "independent_grid_and_oracles": {
+      "constant_and_endpoint_checks": 12,
+      "geometry": "/tmp/robustcov-ls006-venv/lib/python3.14/site-packages/robustcov/geometry.py",
+      "grid_cases": 228,
+      "grid_max_relative_error": 9.00390872971002e-14,
+      "nondiagonal_cases": 108,
+      "nondiagonal_max_relative_error": 1.880470680006485e-13,
+      "package": "/tmp/robustcov-ls006-venv/lib/python3.14/site-packages/robustcov/__init__.py",
+      "reversal_max_relative_error": 1.446460857757237e-13,
+      "unrepresentable_rejections": 12
+    }
+  },
+  "historical_preservation": {
+    "LS005_manifest_and_all_referenced_artifacts_preserved_byte_for_byte": true,
+    "LS005_manifest_path": "docs/_static/release_evidence/history/release_evidence-ls005.json",
+    "LS005_manifest_sha256": "c718b6fc12e2e6feb3fe7826375de486bc2d461876873b41283edc5224a4d7c5",
+    "LS005_manifest_source_revision": "9de5d17b15d0d77e4320a6961e57463f51d0dc22",
+    "LS005_source_digest": "d6e18a4d189a630366de62642e1a220437e3ae15b5307f34841fa950af4d4b7b",
+    "all_preexisting_LS005_and_earlier_evidence_files_preserved": true,
+    "historical_results_not_relabelled": true
+  },
+  "implementation_parent": "9beae22e07e01620ada5c2178f1e8feb5592b4e2",
+  "limitations": [
+    "Only Linux x86_64 / CPython 3.14 executed locally.",
+    "SHAP, LIME and Torch/GPyTorch optional integrations skipped; no passing integration claim.",
+    "Historical 1.292x registered FastMCD campaign and executable book fixture campaigns were not rerun.",
+    "No push, main merge or public release performed."
+  ],
+  "native_checks": {
+    "capabilities": {
+      "off-1": {
+        "api": 2,
+        "native": "/tmp/robustcov-ls006-runtime-off/robustcov/_robustcov_cpp.cpython-314-x86_64-linux-gnu.so",
+        "openmp": false,
+        "sha256": "de23a00742b55767ad6e18d130076abd220f1a725df01237fbddc9d12cea5431",
+        "threads": 1
+      },
+      "on-1": {
+        "api": 2,
+        "native": "/tmp/robustcov-ls006-runtime-on/robustcov/_robustcov_cpp.cpython-314-x86_64-linux-gnu.so",
+        "openmp": true,
+        "sha256": "86667484071b07fee4151742e36c9f7ec8faa2ac6c6024b756208bb3cd3e2580",
+        "threads": 1
+      },
+      "on-2": {
+        "api": 2,
+        "native": "/tmp/robustcov-ls006-runtime-on/robustcov/_robustcov_cpp.cpython-314-x86_64-linux-gnu.so",
+        "openmp": true,
+        "sha256": "86667484071b07fee4151742e36c9f7ec8faa2ac6c6024b756208bb3cd3e2580",
+        "threads": 2
+      },
+      "reference-off-1": {
+        "api": 2,
+        "native": "/tmp/robustcov-ls006-runtime-reference-off/robustcov/_robustcov_cpp.cpython-314-x86_64-linux-gnu.so",
+        "openmp": false,
+        "sha256": "de23a00742b55767ad6e18d130076abd220f1a725df01237fbddc9d12cea5431",
+        "threads": 1
+      },
+      "reference-on-1": {
+        "api": 2,
+        "native": "/tmp/robustcov-ls006-reference/robustcov/_robustcov_cpp.cpython-314-x86_64-linux-gnu.so",
+        "openmp": true,
+        "sha256": "86667484071b07fee4151742e36c9f7ec8faa2ac6c6024b756208bb3cd3e2580",
+        "threads": 1
+      },
+      "reference-on-2": {
+        "api": 2,
+        "native": "/tmp/robustcov-ls006-reference/robustcov/_robustcov_cpp.cpython-314-x86_64-linux-gnu.so",
+        "openmp": true,
+        "sha256": "86667484071b07fee4151742e36c9f7ec8faa2ac6c6024b756208bb3cd3e2580",
+        "threads": 2
+      },
+      "threading-only-1": {
+        "api": 2,
+        "native": "/tmp/robustcov-ls006-runtime-threading-only/robustcov/_robustcov_cpp.cpython-314-x86_64-linux-gnu.so",
+        "openmp": true,
+        "sha256": "071940c051b17c95827275091a1eef22687835f3913deb64c0fa889cf88ab9b7",
+        "threads": 1
+      },
+      "threading-only-2": {
+        "api": 2,
+        "native": "/tmp/robustcov-ls006-runtime-threading-only/robustcov/_robustcov_cpp.cpython-314-x86_64-linux-gnu.so",
+        "openmp": true,
+        "sha256": "071940c051b17c95827275091a1eef22687835f3913deb64c0fa889cf88ab9b7",
+        "threads": 2
+      }
+    },
+    "exact_same_configuration_LS005_comparisons": {
+      "off-1 vs reference-off-1": {
+        "all_fields_exact": true,
+        "fields": 147,
+        "native_binary_identical": true
+      },
+      "on-1 vs reference-on-1": {
+        "all_fields_exact": true,
+        "fields": 147,
+        "native_binary_identical": true
+      },
+      "on-2 vs reference-on-2": {
+        "all_fields_exact": true,
+        "fields": 147,
+        "native_binary_identical": true
+      }
+    },
+    "preprocessor_capabilities": {
+      "off": [
+        "#define ROBUSTCOV_HAS_OPENMP_SIMD 0"
+      ],
+      "on": [
+        "#define ROBUSTCOV_HAS_OPENMP_SIMD 1",
+        "#define _OPENMP 201511"
+      ],
+      "threading-only": [
+        "#define ROBUSTCOV_HAS_OPENMP_SIMD 0",
+        "#define _OPENMP 201511"
+      ]
+    },
+    "threading_without_SIMD_vs_supported_SIMD": {
+      "1": {
+        "exact_supports": true,
+        "fields": 147,
+        "max_abs_difference_over_max_1_abs_reference": 1.8744187725556715e-15,
+        "max_absolute_difference": 7.105427357601002e-14,
+        "nonexact_fields": [
+          "80x4:raw_covariance",
+          "80x4:raw_distances",
+          "80x4:c_step_objective_value",
+          "80x4:raw_objective_value",
+          "257x8:raw_covariance",
+          "257x8:raw_distances",
+          "257x8:c_step_objective_value",
+          "257x8:raw_objective_value",
+          "2047x16:raw_covariance",
+          "2047x16:raw_distances",
+          "2047x16:c_step_objective_value",
+          "2047x16:raw_objective_value",
+          "2048x16:raw_covariance",
+          "2048x16:raw_distances",
+          "2048x16:c_step_objective_value",
+          "2048x16:raw_objective_value",
+          "2049x16:raw_covariance",
+          "2049x16:raw_distances",
+          "2049x16:c_step_objective_value",
+          "2049x16:raw_objective_value",
+          "2053x17:raw_covariance",
+          "2053x17:raw_distances",
+          "2053x17:c_step_objective_value",
+          "2053x17:raw_objective_value",
+          "2053x15:raw_covariance",
+          "2053x15:raw_distances",
+          "2053x15:c_step_objective_value",
+          "2053x15:raw_objective_value"
+        ],
+        "within_tolerance": true
+      },
+      "2": {
+        "exact_supports": true,
+        "fields": 147,
+        "max_abs_difference_over_max_1_abs_reference": 1.8744187725556715e-15,
+        "max_absolute_difference": 7.105427357601002e-14,
+        "nonexact_fields": [
+          "80x4:raw_covariance",
+          "80x4:raw_distances",
+          "80x4:c_step_objective_value",
+          "80x4:raw_objective_value",
+          "257x8:raw_covariance",
+          "257x8:raw_distances",
+          "257x8:c_step_objective_value",
+          "257x8:raw_objective_value",
+          "2047x16:raw_covariance",
+          "2047x16:raw_distances",
+          "2047x16:c_step_objective_value",
+          "2047x16:raw_objective_value",
+          "2048x16:raw_covariance",
+          "2048x16:raw_distances",
+          "2048x16:c_step_objective_value",
+          "2048x16:raw_objective_value",
+          "2049x16:raw_covariance",
+          "2049x16:raw_distances",
+          "2049x16:c_step_objective_value",
+          "2049x16:raw_objective_value",
+          "2053x17:raw_covariance",
+          "2053x17:raw_distances",
+          "2053x17:c_step_objective_value",
+          "2053x17:raw_objective_value",
+          "2053x15:raw_covariance",
+          "2053x15:raw_distances",
+          "2053x15:c_step_objective_value",
+          "2053x15:raw_objective_value"
+        ],
+        "within_tolerance": true
+      }
+    },
+    "windows_status": "PENDING genuine MSVC 19.52 CI; clang-cl on Linux is not an MSVC environment",
+    "workloads": 7
+  },
+  "optional_skips": {
+    "tests.test_explain_integrations::test_lime_adapter_generates_a_local_explanation": "could not import 'lime.lime_tabular': No module named 'lime'",
+    "tests.test_explain_integrations::test_shap_adapter_uses_robust_covariance_for_linear_explanations": "could not import 'shap': No module named 'shap'",
+    "tests.test_kernel_metrics::test_gpytorch_kernel_adapter_forward": "could not import 'torch': No module named 'torch'"
+  },
+  "recorded_at_utc": "2026-12-04T20:35:11.817861+00:00",
+  "release_checks": [
+    {
+      "command": "/tmp/robustcov-ls006-venv/bin/python scripts/release_check.py",
+      "exit_code": 0,
+      "passed_source_checks": 29
+    },
+    {
+      "command": "/tmp/robustcov-ls006-venv/bin/python -S scripts/release_check.py",
+      "exit_code": 0,
+      "passed_source_checks": 29
+    },
+    {
+      "command": "/tmp/robustcov-ls006-venv/bin/python -S scripts/generate_release_evidence.py --check",
+      "exit_code": 0
+    }
+  ],
+  "schema_version": 1,
+  "source_preservation_checks": {
+    "Cplusplus_source_identical_after_removing_include_and_restoring_six_guards": true,
+    "SPD_source_byte_identical": true,
+    "StudentTMaximumLikelihood_AST_identical_excluding_docstrings": true,
+    "package_metadata_and_version_identical": true,
+    "six_SIMD_directives_guarded": true
+  },
+  "stage": "LS006",
+  "strict_documentation": {
+    "Furo": "2025.12.19",
+    "Sphinx": "9.2.0",
+    "command": "/tmp/robustcov-ls006-venv/bin/python -m sphinx -E -a -W --keep-going -b html docs docs/_build/html",
+    "cwd": "/tmp/robustcov-ls006-evidence",
+    "errors": 0,
+    "exit_code": 0,
+    "log_format": "Committed log removes trailing whitespace only; raw command output retained in reviewer outputs.",
+    "raw_log_sha256": "63677c3ee126a2846202e558e57518619597bc357657e6a99f7010c185792de5",
+    "rendered_markup_checked": true,
+    "warning_suppression_or_CI_changes": false,
+    "warnings": 0
+  },
+  "verification_artifacts": {
+    "docs/_static/release_evidence/ls006/verification/binary-hashes.json": {
+      "bytes": 539,
+      "sha256": "709798f4cf12bf75104598ef3273fb1756f7e3986b6bc4b77c91043c98959906"
+    },
+    "docs/_static/release_evidence/ls006/verification/build-off.txt": {
+      "bytes": 2525,
+      "sha256": "3d68eb9ba3cf42c517155d1a718df4d76950a81a21fa7a014ad03afe80d97f1f"
+    },
+    "docs/_static/release_evidence/ls006/verification/build-on.txt": {
+      "bytes": 2677,
+      "sha256": "fa5dd7d553f380c7c835a6e9213b09258987767c274b7139308f9e61bc6a5b8c"
+    },
+    "docs/_static/release_evidence/ls006/verification/build-reference-off.txt": {
+      "bytes": 933,
+      "sha256": "2cbc5b3759b56c9e6cda4a0ba27422e5f43994f66a1fe6308b754ada0040af30"
+    },
+    "docs/_static/release_evidence/ls006/verification/build-threading-only.txt": {
+      "bytes": 2647,
+      "sha256": "64142e6dc39b0bfdf7d896968f20b0d60e347379c728b637f13ca8abecfcff53"
+    },
+    "docs/_static/release_evidence/ls006/verification/environment.txt": {
+      "bytes": 1207,
+      "sha256": "cd9480f5dfd6073a8b40e8e668bf970306bc7f6a06160f123874f946aa7bf47b"
+    },
+    "docs/_static/release_evidence/ls006/verification/evidence-check-no-site.txt": {
+      "bytes": 78,
+      "sha256": "a9ccfecc0f49b572f04a736cc0539aee4059de85a1cdea5bdc1e37ef6c820906"
+    },
+    "docs/_static/release_evidence/ls006/verification/extended-checks.json": {
+      "bytes": 479,
+      "sha256": "9333124dc4684c65b33498a8e01c3f8b619cf810de55e02b1dbda47f020d8c90"
+    },
+    "docs/_static/release_evidence/ls006/verification/extended_checks.py": {
+      "bytes": 3265,
+      "sha256": "add217658b6296cf24977cfc6be81d9fb7ee44cf6c767403ef525b4e4c4983bf"
+    },
+    "docs/_static/release_evidence/ls006/verification/fastmcd_worker.py": {
+      "bytes": 658,
+      "sha256": "2549bbd345b2a188d33f1df1b38008da2956bd1ff7c6e3547d38e07b642a65a8"
+    },
+    "docs/_static/release_evidence/ls006/verification/focused.txt": {
+      "bytes": 500,
+      "sha256": "c0cfb4d3f04417cf0022e167eb8d8ec7af73b66d4b32aecf6f4ac7341958f30d"
+    },
+    "docs/_static/release_evidence/ls006/verification/focused.xml": {
+      "bytes": 47832,
+      "sha256": "604bcde54a965011b0804fa7c7ed2e0144883bd1ae45bc4ac940776ea1281555"
+    },
+    "docs/_static/release_evidence/ls006/verification/full-off.txt": {
+      "bytes": 4235,
+      "sha256": "e156eb54acbf5603687ddbc5bfe1cbf80ccb924cf9ab0444e3d7c743223ceb0d"
+    },
+    "docs/_static/release_evidence/ls006/verification/full-off.xml": {
+      "bytes": 127416,
+      "sha256": "5af121c11c3b98c21ed83a27a70b63e0ee7046301be8be7edad4392020e9397d"
+    },
+    "docs/_static/release_evidence/ls006/verification/full-on.txt": {
+      "bytes": 4235,
+      "sha256": "7e76a9ddda5a6d4a37aa95f5d52cad26824582d9667975b84ebcfcb0c92a6bfe"
+    },
+    "docs/_static/release_evidence/ls006/verification/full-on.xml": {
+      "bytes": 127416,
+      "sha256": "ddc7615c326ed231c44e72676106aac3b3984c05e9ad249a1cec709ae52ab2d4"
+    },
+    "docs/_static/release_evidence/ls006/verification/full-threading-only.txt": {
+      "bytes": 4301,
+      "sha256": "4a18654ce1c45925f866b5c63e8d23ea9af6c5a897f2ae00de16a22a9967dda9"
+    },
+    "docs/_static/release_evidence/ls006/verification/full-threading-only.xml": {
+      "bytes": 127449,
+      "sha256": "1db11aa9e4c4fdcccc4e531a473efcc19f07185656ec2a1450d3d0f54e8a0f38"
+    },
+    "docs/_static/release_evidence/ls006/verification/generation.txt": {
+      "bytes": 1574,
+      "sha256": "95a68c99afaf8208bb417c3d27b91c4c07121c26db549fbf953801b6219bdd68"
+    },
+    "docs/_static/release_evidence/ls006/verification/native-comparison.json": {
+      "bytes": 5765,
+      "sha256": "f0f44868d0eb841bf283cb66150392dc3c24f27a18342ac78a28033d4cb4e99d"
+    },
+    "docs/_static/release_evidence/ls006/verification/native_comparison.py": {
+      "bytes": 3658,
+      "sha256": "b00f0900634c30e2fbaa7f32dddafe69eecb283c39e0470769d48878ffca76cd"
+    },
+    "docs/_static/release_evidence/ls006/verification/off-focused.txt": {
+      "bytes": 99,
+      "sha256": "4f14c794775acb0d8cd94d2864c2efb5317c9eafd15c8294b889c1029c945f01"
+    },
+    "docs/_static/release_evidence/ls006/verification/off-focused.xml": {
+      "bytes": 3505,
+      "sha256": "70f678453038d6cc6b72cec4a42c468bd2b374214205f9c39c9df77e7de2569b"
+    },
+    "docs/_static/release_evidence/ls006/verification/outcome-comparison.json": {
+      "bytes": 714,
+      "sha256": "04e8ee680b821dcd33ea3a68c6370f4a7030b81c6b0af25d7dbcfb16d3c40760"
+    },
+    "docs/_static/release_evidence/ls006/verification/release-check-no-site.txt": {
+      "bytes": 3352,
+      "sha256": "119bbb8f8474e8e9ad6ed4f419b4bf9ebb1f13b26c3ff283ab06a6d6717e5e84"
+    },
+    "docs/_static/release_evidence/ls006/verification/release-check.txt": {
+      "bytes": 3352,
+      "sha256": "119bbb8f8474e8e9ad6ed4f419b4bf9ebb1f13b26c3ff283ab06a6d6717e5e84"
+    },
+    "docs/_static/release_evidence/ls006/verification/sdist-header.json": {
+      "bytes": 165,
+      "sha256": "29132752150738fda6da176a946bc68c0c71d36a95d286d1241b443e48957edf"
+    },
+    "docs/_static/release_evidence/ls006/verification/sdist.txt": {
+      "bytes": 143,
+      "sha256": "f0952f8509577d83c2dbc365acf0f9aebb30d064a66612b0966bba51892ade59"
+    },
+    "docs/_static/release_evidence/ls006/verification/source-preservation.json": {
+      "bytes": 287,
+      "sha256": "af33229eac94f3645d69f12e9c6e7b5c376554090efd2ab62850eccbeb544808"
+    },
+    "docs/_static/release_evidence/ls006/verification/sphinx-final.txt": {
+      "bytes": 29846,
+      "sha256": "f89e0682900c77d08354939a477d7f49a14288619ae5a4d7a38bc3185f45285f"
+    }
+  },
+  "windows_verification": {
+    "local_environment": "Linux; clang-cl 21 is present but is not genuine MSVC or a validated Windows SDK/runtime environment.",
+    "required": "Genuine MSVC 19.52 / Visual Studio 18 2026 builds for Python 3.12, 3.13 and 3.14; native import, OpenMP threading and regression tests.",
+    "status": "PENDING GitHub CI",
+    "synthetic_feature_date_probes_are_not_Windows_builds": true
+  }
+}

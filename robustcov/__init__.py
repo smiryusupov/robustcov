@@ -4,6 +4,9 @@
 """Robust multivariate geometry for contaminated, heavy-tailed, and shifting data."""
 
 from .covariance import FastMCD, MinCovDet, TylerShape, RegularizedTyler
+from .t_mle import StudentTMaximumLikelihood
+from .ogk import OGK
+from .ddc import DDC
 from .mrcd import MinimumRegularizedCovarianceDeterminant, MRCD, MinRegularizedCovDet
 from .kernel_mrcd import KernelMinimumRegularizedCovarianceDeterminant, KernelMRCD, KMRCD
 from .s_estimators import DeterministicSEstimator, DeterministicMMEstimator, DetS, DetMM
@@ -105,6 +108,9 @@ from .plotting import (
 )
 
 __all__ = [
+    "StudentTMaximumLikelihood",
+    "OGK",
+    "DDC",
     "RobustScatterPCA",
     "RobustPCA",
     "PrincipalComponentPursuit",
@@ -231,7 +237,7 @@ __all__ = [
     "robust_matern_kernel",
 ]
 
-__version__ = "0.2.0"
+__version__ = "0.3.0rc1"
 
 from .features import FeatureGeometry, ClassConditionalFeatureGeometry
 from .pca import RobustScatterPCA, RobustPCA

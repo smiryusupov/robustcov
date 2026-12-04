@@ -189,3 +189,97 @@ def test_native_boundaries_reject_malformed_inputs():
     matrices[0, 0, 0] = np.nan
     with pytest.raises(ValueError, match="matrices contain NaN or infinity"):
         cpp.joint_diagonalize_symmetric(matrices)
+
+
+@pytest.mark.parametrize("openmp", [True, False], ids=["threading", "serial"])
+def test_openmp_threading_and_simd_capabilities_compile_independently(tmp_path, openmp):
+    """Compile real compiler modes and synthetic advertised feature dates.
+
+    MSVC /openmp must retain threading without compiling an OpenMP 4 SIMD
+    directive. The feature-date probes also cover that policy on non-MSVC CI.
+    """
+    from pathlib import Path
+    import shutil
+    import subprocess
+
+    cmake = shutil.which("cmake")
+    if cmake is None:
+        pytest.skip("CMake unavailable for compiler capability probes")
+    include = (Path(__file__).resolve().parents[1] / "src").as_posix()
+    (tmp_path / "probe.cpp").write_text(
+        '#include "openmp_compat.h"\n'
+        '#include <iostream>\n'
+        'int main() {\n'
+        '  int values[16] = {};\n'
+        '#ifdef _OPENMP\n'
+        '#pragma omp parallel for\n'
+        '#endif\n'
+        '  for (int i=0; i<16; ++i) values[i]=i;\n'
+        '  int sum=0;\n'
+        '#if ROBUSTCOV_HAS_OPENMP_SIMD\n'
+        '#pragma omp simd reduction(+:sum)\n'
+        '#endif\n'
+        '  for (int i=0; i<16; ++i) sum+=values[i];\n'
+        '#if EXPECT_OPENMP\n'
+        '#ifndef _OPENMP\n#error Threading runtime lost\n#endif\n'
+        '#else\n'
+        '#ifdef _OPENMP\n#error Unexpected threading runtime\n#endif\n'
+        '#endif\n'
+        '  std::cout << sum;\n'
+        '  return sum == 120 ? 0 : 1;\n'
+        '}\n', encoding="utf-8"
+    )
+    targets = ["probe"]
+    for name, date, disabled, expected in [
+        ("no_openmp", None, False, 0),
+        ("openmp_2", 200203, False, 0),
+        ("openmp_4", 201307, False, 1),
+        ("simd_disabled", 201811, True, 0),
+    ]:
+        source = '#undef _OPENMP\n'
+        if date is not None:
+            source += f'#define _OPENMP {date}\n'
+        if disabled:
+            source += '#define ROBUSTCOV_DISABLE_OPENMP_SIMD 1\n'
+        source += (
+            '#include "openmp_compat.h"\n'
+            f'static_assert(ROBUSTCOV_HAS_OPENMP_SIMD == {expected}, "SIMD capability policy");\n'
+            'int main() { return 0; }\n'
+        )
+        (tmp_path / f"{name}.cpp").write_text(source, encoding="utf-8")
+        targets.append(name)
+    config = (
+        'cmake_minimum_required(VERSION 3.18)\n'
+        'project(openmp_capability_probe LANGUAGES CXX)\n'
+        'set(CMAKE_CXX_STANDARD 17)\n'
+        f'include_directories("{include}")\n'
+    )
+    for name in targets:
+        config += f'add_executable({name} {name}.cpp)\n'
+    if openmp:
+        config += (
+            'find_package(OpenMP)\n'
+            'if(OpenMP_CXX_FOUND)\n'
+            '  target_link_libraries(probe PRIVATE OpenMP::OpenMP_CXX)\n'
+            '  target_compile_definitions(probe PRIVATE EXPECT_OPENMP=1)\n'
+            'else()\n'
+            '  target_compile_definitions(probe PRIVATE EXPECT_OPENMP=0)\n'
+            'endif()\n'
+        )
+    else:
+        config += 'target_compile_definitions(probe PRIVATE EXPECT_OPENMP=0)\n'
+    (tmp_path / "CMakeLists.txt").write_text(config, encoding="utf-8")
+    build = tmp_path / "build"
+    for command in [
+        [cmake, "-S", str(tmp_path), "-B", str(build)],
+        [cmake, "--build", str(build), "--config", "Release"],
+    ]:
+        result = subprocess.run(command, text=True, capture_output=True, check=False)
+        assert result.returncode == 0, result.stdout + result.stderr
+    for name in targets:
+        candidates = [build / name, build / f"{name}.exe", build / "Release" / f"{name}.exe"]
+        executable = next(path for path in candidates if path.is_file())
+        result = subprocess.run([str(executable)], text=True, capture_output=True, check=False)
+        assert result.returncode == 0, result.stdout + result.stderr
+        if name == "probe":
+            assert result.stdout == "120"

@@ -1,0 +1,16 @@
+{
+  "comparison_reference": "historical independently executed LS004 combined suite",
+  "reference_junit_sha256": "c2cd4cdbaecb39429f586c5a5b46a0637cc655058b9d329bfc7042fa350eeac2",
+  "same_test_ids": true,
+  "changed_outcomes": {
+    "tests.test_release_readiness::test_release_check_source_mode": {
+      "LS004": "failure",
+      "LS005": "passed"
+    },
+    "tests.test_release_readiness::test_release_check_runs_without_site_packages": {
+      "LS004": "failure",
+      "LS005": "passed"
+    }
+  },
+  "new_failures": []
+}
