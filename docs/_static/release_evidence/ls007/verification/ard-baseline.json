@@ -1,0 +1,13 @@
+{
+  "accepted_baseline_ARD_covariance": [
+    [
+      1.0,
+      0.7788007830714049
+    ],
+    [
+      0.01831563888873418,
+      1.0
+    ]
+  ],
+  "symmetric": false
+}

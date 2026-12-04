@@ -74,3 +74,9 @@ def test_gpytorch_kernel_adapter_forward():
     K = kernel(X).to_dense()
     assert tuple(K.shape) == (6, 6)
     torch.testing.assert_close(torch.diagonal(K), torch.ones(6, dtype=K.dtype))
+
+
+@pytest.mark.parametrize("kernel", [rc.robust_rbf_kernel, rc.robust_matern_kernel])
+def test_pairwise_kernels_reject_incompatible_feature_dimensions(kernel):
+    with pytest.raises(ValueError, match="same number of features"):
+        kernel(np.ones((3, 1)), np.ones((3, 2)), precision=np.eye(1))

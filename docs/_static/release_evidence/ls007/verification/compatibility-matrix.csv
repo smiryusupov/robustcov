@@ -1,0 +1,4 @@
+environment,Python,NumPy,SHAP,LIME,Torch,GPyTorch,full_passed,failed,skipped,scope
+py314,3.14.4,2.5.5,0.54.1,0.2.0.1,2.15.0+cpu,1.15.2,1057,0,0,real CPU integration and complete suite
+py313,3.13.18,2.3.5,0.50.0,0.2.0.1,2.15.0+cpu,1.15.2,1057,0,0,real CPU integration and complete suite
+minimal314,3.14.4,2.5.5,,,,,not run,0,0,actual missing dependencies; informative ImportError; native core usable

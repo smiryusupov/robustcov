@@ -1,0 +1,26 @@
+{
+  "Matern_input_gradient": [
+    [
+      1.1027971494849063,
+      1.2286782770170923
+    ],
+    [
+      -1.8284580471917988,
+      0.5048386415297166
+    ],
+    [
+      0.7256608977068925,
+      -1.7335169185468087
+    ]
+  ],
+  "Matern_input_gradient_finite": true,
+  "Matern_negative_infinity_accepted": "-inf",
+  "RobustMahalanobisMaternKernel_batch": {
+    "error": "RuntimeError",
+    "message": "The size of tensor a (5) must match the size of tensor b (2) at non-singleton dimension 2"
+  },
+  "RobustMahalanobisRBFKernel_batch": {
+    "error": "RuntimeError",
+    "message": "The size of tensor a (5) must match the size of tensor b (2) at non-singleton dimension 2"
+  }
+}

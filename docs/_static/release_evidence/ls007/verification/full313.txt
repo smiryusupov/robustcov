@@ -1,0 +1,42 @@
+........................................................................ [  6%]
+........................................................................ [ 13%]
+........................................................................ [ 20%]
+........................................................................ [ 27%]
+........................................................................ [ 34%]
+........................................................................ [ 40%]
+........................................................................ [ 47%]
+........................................................................ [ 54%]
+........................................................................ [ 61%]
+........................................................................ [ 68%]
+........................................................................ [ 74%]
+........................................................................ [ 81%]
+........................................................................ [ 88%]
+........................................................................ [ 95%]
+.................................................                        [100%]
+=============================== warnings summary ===============================
+tests/test_estimator_protocol.py::test_every_public_estimator_supports_clone_and_parameter_protocol[AutoRobustScatter]
+  /tmp/robustcov-ls007-evidence/tests/test_estimator_protocol.py:27: DeprecationWarning: AutoRobustScatter is deprecated; use RobustScatterSelector. AutoRobustScatter is planned for removal no earlier than robustcov 0.4.0.
+    estimator = estimator_class()
+
+tests/test_estimator_protocol.py::test_every_public_estimator_supports_clone_and_parameter_protocol[AutoRobustScatter]
+  /tmp/robustcov-ls007-compat313/lib/python3.13/site-packages/sklearn/base.py:131: DeprecationWarning: AutoRobustScatter is deprecated; use RobustScatterSelector. AutoRobustScatter is planned for removal no earlier than robustcov 0.4.0.
+    new_object = klass(**new_object_params)
+
+tests/test_estimator_protocol.py::test_every_public_estimator_supports_clone_and_parameter_protocol[AutoRobustAnomalyDetector]
+  /tmp/robustcov-ls007-evidence/tests/test_estimator_protocol.py:27: DeprecationWarning: AutoRobustAnomalyDetector is deprecated; use RobustOutlierEnsemble. AutoRobustAnomalyDetector is planned for removal no earlier than robustcov 0.4.0.
+    estimator = estimator_class()
+
+tests/test_estimator_protocol.py::test_every_public_estimator_supports_clone_and_parameter_protocol[AutoRobustAnomalyDetector]
+  /tmp/robustcov-ls007-compat313/lib/python3.13/site-packages/sklearn/base.py:131: DeprecationWarning: AutoRobustAnomalyDetector is deprecated; use RobustOutlierEnsemble. AutoRobustAnomalyDetector is planned for removal no earlier than robustcov 0.4.0.
+    new_object = klass(**new_object_params)
+
+tests/test_estimator_protocol.py::test_every_public_estimator_supports_clone_and_parameter_protocol[RobustPCA]
+  /tmp/robustcov-ls007-evidence/tests/test_estimator_protocol.py:27: DeprecationWarning: RobustPCA is deprecated; use RobustScatterPCA. RobustPCA is planned for removal no earlier than robustcov 0.4.0.
+    estimator = estimator_class()
+
+tests/test_estimator_protocol.py::test_every_public_estimator_supports_clone_and_parameter_protocol[RobustPCA]
+  /tmp/robustcov-ls007-compat313/lib/python3.13/site-packages/sklearn/base.py:131: DeprecationWarning: RobustPCA is deprecated; use RobustScatterPCA. RobustPCA is planned for removal no earlier than robustcov 0.4.0.
+    new_object = klass(**new_object_params)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1057 passed, 6 warnings in 32.78s

@@ -1,0 +1,99 @@
+{
+  "contamination_curve": [
+    {
+      "contamination": 0.0,
+      "empirical_covariance_relative_error": 0.10694677479722653,
+      "fastmcd_covariance_relative_error": 0.11945367619478536,
+      "fastmcd_support_size": 233,
+      "passed": true
+    },
+    {
+      "contamination": 0.1,
+      "empirical_covariance_relative_error": 9.900877781799423,
+      "fastmcd_covariance_relative_error": 0.13867933280734498,
+      "fastmcd_support_size": 211,
+      "passed": true
+    },
+    {
+      "contamination": 0.2,
+      "empirical_covariance_relative_error": 17.648109898604428,
+      "fastmcd_covariance_relative_error": 0.12633483942063545,
+      "fastmcd_support_size": 189,
+      "passed": true
+    },
+    {
+      "contamination": 0.3,
+      "empirical_covariance_relative_error": 23.343028744671436,
+      "fastmcd_covariance_relative_error": 0.13224641287300717,
+      "fastmcd_support_size": 165,
+      "passed": true
+    }
+  ],
+  "passed": true,
+  "singular_inputs": {
+    "minimum_eigenvalues": {
+      "DetMM": 8.973016244797502e-09,
+      "DetS": 8.97059360609441e-09,
+      "RegularizedTyler": 0.16292783064647826
+    },
+    "passed": true,
+    "unregularized_tyler_rejected": true
+  },
+  "sklearn_reference": {
+    "available": true,
+    "covariance_relative_error": 0.013366523452247226,
+    "distance_correlation": 0.9999999999999999,
+    "location_relative_error": 0.0,
+    "passed": true
+  },
+  "unit_equivariance": [
+    {
+      "distance_relative_error": 6.85456495124261e-16,
+      "estimator": "FastMCD",
+      "location_relative_error": 1.4974004472323004e-16,
+      "matrix_relative_error": 0.0,
+      "output": "covariance",
+      "passed": true
+    },
+    {
+      "distance_relative_error": 2.4244595867432774e-16,
+      "estimator": "RegularizedCauchy",
+      "location_relative_error": 1.8483106419246244e-16,
+      "matrix_relative_error": 0.0,
+      "output": "covariance",
+      "passed": true
+    },
+    {
+      "distance_relative_error": 4.015620335963984e-16,
+      "estimator": "StudentTScatter",
+      "location_relative_error": 6.031615302388441e-16,
+      "matrix_relative_error": 0.0,
+      "output": "covariance",
+      "passed": true
+    },
+    {
+      "distance_relative_error": 9.135678875684626e-16,
+      "estimator": "MRCD",
+      "location_relative_error": 2.048541663515275e-16,
+      "matrix_relative_error": 0.0,
+      "output": "covariance",
+      "passed": true
+    },
+    {
+      "distance_relative_error": 1.695183332777403e-15,
+      "estimator": "DetS",
+      "location_relative_error": 2.142776297422572e-16,
+      "matrix_relative_error": 0.0,
+      "output": "covariance",
+      "passed": true
+    },
+    {
+      "distance_relative_error": null,
+      "estimator": "RegularizedTyler",
+      "location_relative_error": 1.4978565513498382e-16,
+      "matrix_relative_error": 3.613120718368645e-16,
+      "output": "shape",
+      "passed": true
+    }
+  ]
+}

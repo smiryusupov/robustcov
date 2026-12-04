@@ -50,7 +50,7 @@ def main():
     print()
 
     print("affine-invariant distance(S1, S2):", round(rcg.affine_invariant_distance(S1, S2), 6))
-    print("log-Euclidean distance(S1, S2):    ", round(rcg.logeuclidean_distance(S1, S2), 6))
+    print("log-Euclidean distance(S1, S2):    ", round(rcg.log_euclidean_distance(S1, S2), 6))
     print()
 
     print("Tyler fixed-point residuals")

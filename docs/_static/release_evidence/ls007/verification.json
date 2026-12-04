@@ -1,0 +1,439 @@
+{
+  "API_audit": {
+    "bindings_tiers_signatures_and_deprecation_policy_preserved": true,
+    "breaking_redesigns_implemented": false,
+    "distinct_estimator_classes_parameter_clone_checked": 49,
+    "experimental_exports": 6,
+    "experimental_only_estimators_added_to_protocol_tests": true,
+    "experimental_top_level": 3,
+    "inventory": "verification/api-audit-baseline.json",
+    "manifest_bytes_unchanged": true,
+    "provisional": 107,
+    "review": "verification/api-findings.md",
+    "root_exports": 127,
+    "stable": 17
+  },
+  "accepted_production_parent": "615b8188305e2ef2067199f976b51e9e22ed0523",
+  "artifact_note": "Fresh text logs have trailing whitespace removed for repository hygiene; original raw hashes are retained. Nonfinite diagnostic floats are serialized as strings. Historical files are never normalized or rewritten.",
+  "commit_policy": "Implementation committed before evidence generation; enclosing evidence-only commit is a child of implementation_revision. No merges, pushes or version changes.",
+  "committed_implementation_revision": "e3a0c58f9d261786f824e7bd4540971d36681b74",
+  "demonstrable_corrections": [
+    "Log-Euclidean mismatched SPD dimensions now raise before subtraction, including deprecated alias; same-shaped arithmetic unchanged.",
+    "GPyTorch lengthscale batch/diag broadcasting corrected.",
+    "Negative infinity rejected for Matern nu.",
+    "Unsupported per-feature ARD rejected after reproducing nonsymmetric baseline covariance; scalar and one-dimensional behavior preserved.",
+    "Current geometry example uses canonical distance spelling."
+  ],
+  "dependency_consistency_checks": {
+    "313": {
+      "command": "python -m pip check",
+      "exit_code": 0,
+      "result": "No broken requirements found"
+    },
+    "314": {
+      "command": "python -m pip check",
+      "exit_code": 0,
+      "result": "No broken requirements found"
+    },
+    "minimal": {
+      "command": "python -m pip check",
+      "exit_code": 0,
+      "result": "No broken requirements found"
+    }
+  },
+  "dependency_matrix": {
+    "minimal314": {
+      "gpytorch": null,
+      "lime": null,
+      "numba": null,
+      "numpy": "2.5.5",
+      "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+      "pytest": null,
+      "python": "3.14.4",
+      "scikit-learn": null,
+      "scipy": "1.18.1",
+      "shap": null,
+      "sphinx": null,
+      "torch": null
+    },
+    "py313": {
+      "gpytorch": "1.15.2",
+      "lime": "0.2.0.1",
+      "numba": "0.68.1",
+      "numpy": "2.3.5",
+      "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+      "pytest": "9.2.0",
+      "python": "3.13.18",
+      "scikit-learn": "1.9.1",
+      "scipy": "1.18.1",
+      "shap": "0.50.0",
+      "sphinx": "9.2.0",
+      "torch": "2.15.0+cpu"
+    },
+    "py314": {
+      "gpytorch": "1.15.2",
+      "lime": "0.2.0.1",
+      "numba": null,
+      "numpy": "2.5.5",
+      "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+      "pytest": "9.2.0",
+      "python": "3.14.4",
+      "scikit-learn": "1.9.1",
+      "scipy": "1.18.1",
+      "shap": "0.54.1",
+      "sphinx": "9.2.0",
+      "torch": "2.15.0+cpu"
+    }
+  },
+  "documentation": {
+    "Python_versions": [
+      "3.14.4",
+      "3.13.18"
+    ],
+    "Sphinx_errors_each": 0,
+    "Sphinx_warnings_each": 0,
+    "command": "python -m sphinx -E -a -W --keep-going -b html docs docs/_build/html",
+    "exit_code_each": 0,
+    "upstream_Python_warning": "Torch 2.15 JIT FutureWarning is emitted during GPyTorch autodoc import (3.14 unsupported/may-break wording, 3.13 deprecated wording). Recorded, not suppressed; TorchScript/export compatibility is not claimed."
+  },
+  "environment_preparation_notes": [
+    "Existing local Python 3.13.5 could not import encodings; clean standalone Python 3.13.18 installed under /tmp instead. This is not a RobustCov incompatibility.",
+    "Initial 3.13 source quickstart lacked its ABI-specific native binary. Copied its own fresh compiled CP313 extension, reran: all 121 selected checks passed; final full suite also passes.",
+    "Python 3.14 dependencies were available; 3.13 is an additional compatibility sample, not a required fallback."
+  ],
+  "fresh_evidence": {
+    "SHAP_and_LIME_available": true,
+    "active_manifest_sha256": "ead18f9fd2a48224b66d9c02a4e5d3051c2f7c157c667641eedebc3c21d47d43",
+    "command": "/tmp/robustcov-ls007-py314/bin/python scripts/generate_release_evidence.py --source-revision e3a0c58f9d261786f824e7bd4540971d36681b74 --benchmark-dir docs/_static/release_evidence/ls007/benchmarks --example-dir docs/_static/release_evidence/ls007/examples",
+    "new_artifacts": 9,
+    "source_revision": "e3a0c58f9d261786f824e7bd4540971d36681b74",
+    "statistical_validation_passed": true
+  },
+  "full_regression": {
+    "all_old_passing_LS006_cases_preserved": true,
+    "commands": {
+      "313": "PYTHONPATH=/tmp/robustcov-ls007-evidence OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=2 MPLCONFIGDIR=/tmp/robustcov-ls007-mpl-313 /tmp/robustcov-ls007-compat313/bin/python -m pytest /tmp/robustcov-ls007-evidence/tests -q --basetemp=/tmp/robustcov-ls007-full-313 --junitxml=outputs/ls007/full313.xml",
+      "314": "PYTHONPATH=/tmp/robustcov-ls007-evidence OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=2 MPLCONFIGDIR=/tmp/robustcov-ls007-mpl-314 /tmp/robustcov-ls007-py314/bin/python -m pytest /tmp/robustcov-ls007-evidence/tests -q --basetemp=/tmp/robustcov-ls007-full-314 --junitxml=outputs/ls007/full314.xml"
+    },
+    "new_cases": 42,
+    "py313": {
+      "duration_seconds": 32.78,
+      "failed": 0,
+      "passed": 1057,
+      "skipped": 0,
+      "warnings": 6
+    },
+    "py314": {
+      "duration_seconds": 33.37,
+      "failed": 0,
+      "passed": 1057,
+      "skipped": 0,
+      "warnings": 6
+    }
+  },
+  "historical_context": {
+    "owner_report": "LS001\u2013LS006 independently accepted, all 17 GitHub checks passed, merged through PR #12.",
+    "remote_CI_reexecuted_or_independently_queried": false,
+    "verified_local_merge_commit": "615b8188305e2ef2067199f976b51e9e22ed0523"
+  },
+  "history": {
+    "all_prior_manifests_and_evidence_artifacts_unchanged": true,
+    "historical_source_digest": "da200f0e7e3dd28354b0381784de01b5917d36dd7444263de19c12c46a165018",
+    "historical_source_revision": "a328727039cfced2ee37ad0ca911ffaeb3f36216",
+    "previous_manifest": "docs/_static/release_evidence/history/release_evidence-ls006.json",
+    "previous_manifest_sha256": "a1cc4301365e7c49ce235b04b2bc82a4ecb0e4f5314ad5d474268fa41da4d51f"
+  },
+  "implementation_parent": "615b8188305e2ef2067199f976b51e9e22ed0523",
+  "limitations": [
+    "CPU Linux only; no new Windows/macOS/GPU/accelerator validation.",
+    "Specific tested versions do not establish every declared optional dependency version combination. SHAP 0.50.0 lower bound tested on 3.13; Torch/GPyTorch lower bounds not exhaustively tested.",
+    "SHAP linear and LIME continuous tabular interfaces tested; no claim covering all upstream explainers/model types.",
+    "Upstream Torch JIT warning retained; no TorchScript/export validation.",
+    "No complete sklearn check_estimator conformance claim for all heterogeneous RobustCov classes.",
+    "No external data, frozen book/manuscript fixtures or registered performance campaign rerun."
+  ],
+  "optional_integrations": {
+    "new_real_optional_contract_cases_per_environment": 28,
+    "real_dependencies_no_mock_substitutes": true,
+    "tested_behavior": [
+      "SHAP independent analytic linear contributions and conditional local accuracy/reference covariance",
+      "LIME real classification and regression explanations, local fidelity, full-matrix metric invariant",
+      "GPyTorch RBF/Matern covariance values, batched and diagonal calls, float32/64, gradients, state roundtrip, exact GP training/prediction",
+      "Core-only environment with genuine absence of SHAP/LIME/Torch/GPyTorch/sklearn"
+    ],
+    "three_formerly_skipped_tests_now_pass": {
+      "tests.test_explain_integrations::test_lime_adapter_generates_a_local_explanation": {
+        "LS006": "skipped",
+        "LS007": "passed"
+      },
+      "tests.test_explain_integrations::test_shap_adapter_uses_robust_covariance_for_linear_explanations": {
+        "LS006": "skipped",
+        "LS007": "passed"
+      },
+      "tests.test_kernel_metrics::test_gpytorch_kernel_adapter_forward": {
+        "LS006": "skipped",
+        "LS007": "passed"
+      }
+    }
+  },
+  "preservation": {
+    "FastMCD": {
+      "exact_result_fields": 147,
+      "reference": "Historical accepted native fixture archive, identical CPython 3.14/GCC/native binary and NumPy version; unchanged exact engineering search budgets",
+      "threads": 2,
+      "workloads": 7
+    },
+    "GP_valid_scalars": {
+      "exact_valid_scalar_GP_comparisons": 30
+    },
+    "extreme_geodesic_grid_and_reference_checks": {
+      "constant_and_endpoint_checks": 12,
+      "geometry": "/tmp/robustcov-ls007/robustcov/geometry.py",
+      "grid_cases": 228,
+      "grid_max_relative_error": 9.00390872971002e-14,
+      "nondiagonal_cases": 108,
+      "nondiagonal_max_relative_error": 1.880470680006485e-13,
+      "package": "/tmp/robustcov-ls007/robustcov/__init__.py",
+      "reversal_max_relative_error": 1.446460857757237e-13,
+      "unrepresentable_rejections": 12
+    },
+    "geometry": {
+      "Cplusplus_source_byte_identical": true,
+      "exact_valid_geometry_comparisons": 240,
+      "native_identical_to_accepted": true,
+      "native_sha256": "86667484071b07fee4151742e36c9f7ec8faa2ac6c6024b756208bb3cd3e2580",
+      "registered_shape_reproduction_now_rejected": true
+    },
+    "native_source_CMake_version_exports_manifest_and_dependency_declarations_unchanged": true,
+    "registered_performance_campaign_repeated": false
+  },
+  "recorded_at_utc": "2026-12-04T21:41:58.806985+00:00",
+  "release_checks": {
+    "checker_and_generator_bytes_unchanged": true,
+    "python_minus_S_generate_release_evidence_check": {
+      "current_artifacts": 9,
+      "exit_code": 0
+    },
+    "python_minus_S_scripts_release_check": {
+      "checks_passed": 29,
+      "exit_code": 0
+    },
+    "python_scripts_release_check": {
+      "checks_passed": 29,
+      "exit_code": 0
+    }
+  },
+  "schema_version": 1,
+  "source_tree_sha256": "85fd48fe9b335b53b8f5f93309d9af1949f825f565b6a6711ca0ae4dea0081b5",
+  "stage": "LS007",
+  "verification_artifacts": {
+    "docs/_static/release_evidence/ls007/verification/api-audit-baseline.json": {
+      "bytes": 215953,
+      "raw_reviewer_output_sha256": "99c5f0f55b3f07947fa999584a865d91bd3d09050d465628152e7c89e3d82cac",
+      "sha256": "0222221035bb3bd0bc76bc6563fdcf754b4afda767d660579f96554cc64d5aef"
+    },
+    "docs/_static/release_evidence/ls007/verification/api-findings.md": {
+      "bytes": 2510,
+      "raw_reviewer_output_sha256": "79653275e7dea8c870afdb7ee89d9f30279ec7786d09bf00d6805cad1921e18c",
+      "sha256": "79653275e7dea8c870afdb7ee89d9f30279ec7786d09bf00d6805cad1921e18c"
+    },
+    "docs/_static/release_evidence/ls007/verification/api-inventory.csv": {
+      "bytes": 94388,
+      "raw_reviewer_output_sha256": "1c711c8266de7d688f3de18f707c241d91bd576da3c8add9f5739ade45df13bc",
+      "sha256": "891661a65490d59a1a47acb4f00c36c74a136128e6c82c95599d1501680f2c6a"
+    },
+    "docs/_static/release_evidence/ls007/verification/ard-baseline.json": {
+      "bytes": 168,
+      "raw_reviewer_output_sha256": "79b23569b294ecbb28b27c31453e91a902615c49f9c0671a308c2d4de06e626a",
+      "sha256": "79b23569b294ecbb28b27c31453e91a902615c49f9c0671a308c2d4de06e626a"
+    },
+    "docs/_static/release_evidence/ls007/verification/baseline-optional.txt": {
+      "bytes": 98,
+      "raw_reviewer_output_sha256": "4ce3413aa6fb3baa295bf79bb73131e01b11370497f32b55ee53ea060ec1a738",
+      "sha256": "4ce3413aa6fb3baa295bf79bb73131e01b11370497f32b55ee53ea060ec1a738"
+    },
+    "docs/_static/release_evidence/ls007/verification/build-implementation313.txt": {
+      "bytes": 1006,
+      "raw_reviewer_output_sha256": "c0d2c8c7b6ecf26c0702df199af0b2379f105016bc9b2354dc773384b5809028",
+      "sha256": "c0d2c8c7b6ecf26c0702df199af0b2379f105016bc9b2354dc773384b5809028"
+    },
+    "docs/_static/release_evidence/ls007/verification/build-implementation314.txt": {
+      "bytes": 1179,
+      "raw_reviewer_output_sha256": "cad722623b655d08688a1506dadfb6da4f82d07f75df3c986150a4c1c0e68ed7",
+      "sha256": "cad722623b655d08688a1506dadfb6da4f82d07f75df3c986150a4c1c0e68ed7"
+    },
+    "docs/_static/release_evidence/ls007/verification/build-wheel313.txt": {
+      "bytes": 923,
+      "raw_reviewer_output_sha256": "f5d5ac0426272827fc09dd20f4172eca1071629fb9f7d5d6dd23a7138512abde",
+      "sha256": "f5d5ac0426272827fc09dd20f4172eca1071629fb9f7d5d6dd23a7138512abde"
+    },
+    "docs/_static/release_evidence/ls007/verification/build-wheel314.txt": {
+      "bytes": 923,
+      "raw_reviewer_output_sha256": "3e5698517f2164bfc3b496afc6c45225cfa2b5da5d4615715c4c706f371ad297",
+      "sha256": "3e5698517f2164bfc3b496afc6c45225cfa2b5da5d4615715c4c706f371ad297"
+    },
+    "docs/_static/release_evidence/ls007/verification/compatibility-matrix.csv": {
+      "bytes": 399,
+      "sha256": "883c0b5a134623aa785325727db18751aec8cf468eda0be6043eb5ca47bfcfd3"
+    },
+    "docs/_static/release_evidence/ls007/verification/compatibility313.txt": {
+      "bytes": 2642,
+      "raw_reviewer_output_sha256": "2230859e5c227140452ae83d398d82d569915973d8e3fb9931b37f7593d70611",
+      "sha256": "2230859e5c227140452ae83d398d82d569915973d8e3fb9931b37f7593d70611"
+    },
+    "docs/_static/release_evidence/ls007/verification/compatibility313.xml": {
+      "bytes": 18816,
+      "raw_reviewer_output_sha256": "6458579d05e809d24db61421e4e8e2b508e9b895a13a67a823bdd9f3cc96c90e",
+      "sha256": "6458579d05e809d24db61421e4e8e2b508e9b895a13a67a823bdd9f3cc96c90e"
+    },
+    "docs/_static/release_evidence/ls007/verification/environment-minimal314.txt": {
+      "bytes": 200,
+      "sha256": "0b8dc9e2370884245b3b25744b82a9f542c65e78e935b858d2af36993a770ee4"
+    },
+    "docs/_static/release_evidence/ls007/verification/environment-py313.txt": {
+      "bytes": 1375,
+      "sha256": "4106ded48eb076ea0b3318e9499380a1ab052dab6567e190ec2b7462cc256ac7"
+    },
+    "docs/_static/release_evidence/ls007/verification/environment-py314.txt": {
+      "bytes": 1344,
+      "sha256": "8f72f3a44b024331df1137e91b3650342de81b53e80a7248649e10fa4b49a580"
+    },
+    "docs/_static/release_evidence/ls007/verification/evidence-check.txt": {
+      "bytes": 78,
+      "raw_reviewer_output_sha256": "96893fecc092849e61b31572fd824b9a0bff98a47087021b065880fcb5e7d103",
+      "sha256": "96893fecc092849e61b31572fd824b9a0bff98a47087021b065880fcb5e7d103"
+    },
+    "docs/_static/release_evidence/ls007/verification/extended-checks.json": {
+      "bytes": 411,
+      "raw_reviewer_output_sha256": "dbbdff2e1cd75fbd9775518d4bcf492c519597262c0c572028f40590634559f2",
+      "sha256": "96066bc7a4d131ad24dcbc4fa77d09ba89854d28549a7acb363f678df86c2e03"
+    },
+    "docs/_static/release_evidence/ls007/verification/extended_checks.py": {
+      "bytes": 3265,
+      "raw_reviewer_output_sha256": "add217658b6296cf24977cfc6be81d9fb7ee44cf6c767403ef525b4e4c4983bf",
+      "sha256": "add217658b6296cf24977cfc6be81d9fb7ee44cf6c767403ef525b4e4c4983bf"
+    },
+    "docs/_static/release_evidence/ls007/verification/fastmcd-preservation.json": {
+      "bytes": 232,
+      "raw_reviewer_output_sha256": "bad5dc85d6b761de6cc1e9282b61ed2cae150c3ed5002d2bd36db619f189ec5a",
+      "sha256": "449c1623d4d52319f2f0d408911cb4fd3137a26bc7542ec3ba6607372e94732d"
+    },
+    "docs/_static/release_evidence/ls007/verification/fastmcd-worker.json": {
+      "bytes": 179,
+      "raw_reviewer_output_sha256": "ac6a8568399f276cf1efdd3fc45b7c03f8cd17dc320cfa300c8efcea09ba4726",
+      "sha256": "ef8f3b5aa8688a3b1b14d338072697a52575cc65476e55cbe09c872752a307b0"
+    },
+    "docs/_static/release_evidence/ls007/verification/fastmcd_worker.py": {
+      "bytes": 658,
+      "raw_reviewer_output_sha256": "2549bbd345b2a188d33f1df1b38008da2956bd1ff7c6e3547d38e07b642a65a8",
+      "sha256": "2549bbd345b2a188d33f1df1b38008da2956bd1ff7c6e3547d38e07b642a65a8"
+    },
+    "docs/_static/release_evidence/ls007/verification/focused314.txt": {
+      "bytes": 180,
+      "raw_reviewer_output_sha256": "230d92ac9d96394a80822f696c8901bd5223b69c14f72f9f0a39c1ee6dc02aa8",
+      "sha256": "230d92ac9d96394a80822f696c8901bd5223b69c14f72f9f0a39c1ee6dc02aa8"
+    },
+    "docs/_static/release_evidence/ls007/verification/focused314.xml": {
+      "bytes": 15210,
+      "raw_reviewer_output_sha256": "d9de6b5935769df024c9a89332946301a4c298b9ccb36c4e758a4024ce50ba34",
+      "sha256": "d9de6b5935769df024c9a89332946301a4c298b9ccb36c4e758a4024ce50ba34"
+    },
+    "docs/_static/release_evidence/ls007/verification/full313.txt": {
+      "bytes": 3711,
+      "raw_reviewer_output_sha256": "976e4e598c67e769cf15fc09e165b16a14868e251d36b8e6d67e730edc6acbef",
+      "sha256": "976e4e598c67e769cf15fc09e165b16a14868e251d36b8e6d67e730edc6acbef"
+    },
+    "docs/_static/release_evidence/ls007/verification/full313.xml": {
+      "bytes": 133299,
+      "raw_reviewer_output_sha256": "6fcc25ac626dfe1198070f4ab188c3776c146d2f0d3505767f12043a0b1653d0",
+      "sha256": "6fcc25ac626dfe1198070f4ab188c3776c146d2f0d3505767f12043a0b1653d0"
+    },
+    "docs/_static/release_evidence/ls007/verification/full314.txt": {
+      "bytes": 3699,
+      "raw_reviewer_output_sha256": "a5124465b49e9ac817c3910848b84e2af7c283233f410556c6aad1e7b3c2ed86",
+      "sha256": "a5124465b49e9ac817c3910848b84e2af7c283233f410556c6aad1e7b3c2ed86"
+    },
+    "docs/_static/release_evidence/ls007/verification/full314.xml": {
+      "bytes": 133299,
+      "raw_reviewer_output_sha256": "6eb4636be3648d68e793afbe8c5e0298b548ca49c84983cf7b16b91d36a216e0",
+      "sha256": "6eb4636be3648d68e793afbe8c5e0298b548ca49c84983cf7b16b91d36a216e0"
+    },
+    "docs/_static/release_evidence/ls007/verification/generation.txt": {
+      "bytes": 1581,
+      "raw_reviewer_output_sha256": "d2521c24066b139d7aa60ae6e119790d35fa756235d6fac447b343ffd536784a",
+      "sha256": "d2521c24066b139d7aa60ae6e119790d35fa756235d6fac447b343ffd536784a"
+    },
+    "docs/_static/release_evidence/ls007/verification/gp-scalar-preservation.json": {
+      "bytes": 46,
+      "raw_reviewer_output_sha256": "36a7f159590f7ac44fd7a21657b8c561c6544d068eefe29118aa6744e862cba5",
+      "sha256": "36a7f159590f7ac44fd7a21657b8c561c6544d068eefe29118aa6744e862cba5"
+    },
+    "docs/_static/release_evidence/ls007/verification/gp_scalar_preservation.py": {
+      "bytes": 1110,
+      "raw_reviewer_output_sha256": "b1ae907da33ec05e0d0f98cc6ebffe53030273aa85d88d0ac93334bc1ee02abb",
+      "sha256": "b1ae907da33ec05e0d0f98cc6ebffe53030273aa85d88d0ac93334bc1ee02abb"
+    },
+    "docs/_static/release_evidence/ls007/verification/integration-baseline-probes.json": {
+      "bytes": 682,
+      "raw_reviewer_output_sha256": "6c627815df2725df8178e76c92a192ec0b04730e72269a03a3c26ab0abcc6f75",
+      "sha256": "8ddc9904afff5345d44f6acc5e1d1432ad13be89c5508706458d2b89de7f663f"
+    },
+    "docs/_static/release_evidence/ls007/verification/missing-dependencies.json": {
+      "bytes": 478,
+      "raw_reviewer_output_sha256": "2cde5096fd65d4bf7cce697d2e2441c7a4f69443d4077e9f8ac930e4104e4462",
+      "sha256": "dfa7b871778c0d7e64966db24d9f17cebd5614d8e2fdac9fe00d20fb2d277662"
+    },
+    "docs/_static/release_evidence/ls007/verification/missing_dependencies.py": {
+      "bytes": 1232,
+      "raw_reviewer_output_sha256": "ef9e3ce16282e5d29a7a62b1db24673a1a31a6f77418e11d193e4cb69ec0b6ab",
+      "sha256": "ef9e3ce16282e5d29a7a62b1db24673a1a31a6f77418e11d193e4cb69ec0b6ab"
+    },
+    "docs/_static/release_evidence/ls007/verification/numerical-preservation.json": {
+      "bytes": 270,
+      "raw_reviewer_output_sha256": "056ca47c1a6aeafdc90bdb4c8b42253c6bd94cbef508c4ebe9d43ef3e37f3403",
+      "sha256": "fae6a1795273ce5677c12e963ca18a59d36f9094065374911f2eede4c61f0085"
+    },
+    "docs/_static/release_evidence/ls007/verification/numerical_preservation.py": {
+      "bytes": 1659,
+      "raw_reviewer_output_sha256": "a1dd5370cc3489d0c24384585f4a0190b9413a9955ec6b9ab622b1c6a3da24e5",
+      "sha256": "a1dd5370cc3489d0c24384585f4a0190b9413a9955ec6b9ab622b1c6a3da24e5"
+    },
+    "docs/_static/release_evidence/ls007/verification/one-dimensional-gp.json": {
+      "bytes": 62,
+      "raw_reviewer_output_sha256": "d5735d216f1c4cd573c084cfd2dca8ad46902e03181c73de89c93331c8d7d886",
+      "sha256": "bb83cf256413685794b462442d8a47a1b885f90166266cadd065322f493d6175"
+    },
+    "docs/_static/release_evidence/ls007/verification/pip-check-minimal.txt": {
+      "bytes": 30,
+      "sha256": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09"
+    },
+    "docs/_static/release_evidence/ls007/verification/pip-check313.txt": {
+      "bytes": 30,
+      "sha256": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09"
+    },
+    "docs/_static/release_evidence/ls007/verification/pip-check314.txt": {
+      "bytes": 30,
+      "sha256": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09"
+    },
+    "docs/_static/release_evidence/ls007/verification/release-check-no-site.txt": {
+      "bytes": 3352,
+      "raw_reviewer_output_sha256": "40e54ad5e726d1b43c6a5930b4f636feac4c25cb06bd9989000fdeb83e14b9f7",
+      "sha256": "40e54ad5e726d1b43c6a5930b4f636feac4c25cb06bd9989000fdeb83e14b9f7"
+    },
+    "docs/_static/release_evidence/ls007/verification/release-check.txt": {
+      "bytes": 3352,
+      "raw_reviewer_output_sha256": "40e54ad5e726d1b43c6a5930b4f636feac4c25cb06bd9989000fdeb83e14b9f7",
+      "sha256": "40e54ad5e726d1b43c6a5930b4f636feac4c25cb06bd9989000fdeb83e14b9f7"
+    },
+    "docs/_static/release_evidence/ls007/verification/sphinx.txt": {
+      "bytes": 30035,
+      "raw_reviewer_output_sha256": "c2c130982995b18896c72ed15c848fbfa66050c8a672e094e043fc3502f56606",
+      "sha256": "e5e00fdd066dd647aca046525cf352f1bf8ee9b5798311322739151f630f63c1"
+    },
+    "docs/_static/release_evidence/ls007/verification/sphinx313.txt": {
+      "bytes": 29974,
+      "raw_reviewer_output_sha256": "592db4378681f5056edb94df4f1287462310cb9fe90b0bbf3adf8cb279085e85",
+      "sha256": "0d82a7ba3b250f591b0e8cfbb1c9ad5e2ea4f0ab3dbfa766eb19f27c453ff53e"
+    }
+  }
+}

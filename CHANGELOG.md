@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### API and optional integrations
+
+- Preserve all 127 top-level exports, six experimental exports and their stability classifications. Extend constructor/clone regression coverage to estimators exported only by the experimental namespace, and use the canonical log-Euclidean distance name in the geometry example while retaining its deprecated alias.
+- Reject mismatched SPD dimensions in `log_euclidean_distance` before subtraction, including through its deprecated compatibility wrapper. Valid-input arithmetic is unchanged; related SPD distance and geodesic functions retain their existing shape checks.
+- Correct GPyTorch RBF/Matérn batch-lengthscale broadcasting for full and diagonal covariance calls. Reject negative-infinity Matérn smoothness and unsupported per-feature ARD configurations, which could previously fail or produce nonsymmetric covariance matrices. Scalar lengthscales and one-dimensional configurations remain supported.
+- Add real SHAP/LIME explanation fidelity and GPyTorch kernel-value, gradient, state-roundtrip and exact-GP training regressions. Optional dependencies remain optional; no public export is removed and the package version is unchanged.
+
 ### Portability and documentation
 
 - Generate LS006 release evidence from the committed portability correction, archive the LS005 manifest without altering its artifacts, and record native, numerical and strict Sphinx checks separately from pending Windows CI.

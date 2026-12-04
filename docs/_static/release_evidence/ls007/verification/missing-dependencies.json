@@ -1,0 +1,8 @@
+{
+  "LIME": "LIME is required for make_lime_tabular_explainer; install robustcov[explain]",
+  "RobustMahalanobisMaternKernel": "torch and gpytorch are required for robustcov.gpytorch_kernels",
+  "RobustMahalanobisRBFKernel": "torch and gpytorch are required for robustcov.gpytorch_kernels",
+  "SHAP": "SHAP is required for make_shap_explainer; install robustcov[explain]",
+  "core_native_available": true,
+  "sklearn": "scikit-learn is required for robustcov.sklearn_kernels"
+}
