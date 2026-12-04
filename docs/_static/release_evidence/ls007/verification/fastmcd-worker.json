@@ -1,0 +1,6 @@
+{
+  "native": "/tmp/robustcov-ls007/robustcov/_robustcov_cpp.cpython-314-x86_64-linux-gnu.so",
+  "output": "outputs/ls007/fastmcd.npz",
+  "result_fields": 147,
+  "workloads": 7
+}

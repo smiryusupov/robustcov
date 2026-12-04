@@ -1,0 +1,6 @@
+{
+  "exact_result_fields": 147,
+  "reference": "Historical accepted native fixture archive, identical CPython 3.14/GCC/native binary and NumPy version; unchanged exact engineering search budgets",
+  "threads": 2,
+  "workloads": 7
+}

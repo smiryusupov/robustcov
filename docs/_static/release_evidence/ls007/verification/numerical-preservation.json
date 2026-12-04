@@ -1,0 +1,7 @@
+{
+  "Cplusplus_source_byte_identical": true,
+  "exact_valid_geometry_comparisons": 240,
+  "native_identical_to_accepted": true,
+  "native_sha256": "86667484071b07fee4151742e36c9f7ec8faa2ac6c6024b756208bb3cd3e2580",
+  "registered_shape_reproduction_now_rejected": true
+}

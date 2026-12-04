@@ -81,6 +81,23 @@ record distinguishes Linux OpenMP/SIMD, threading-only and serial builds from
 genuine MSVC verification, which remains pending Windows CI. No registered
 FastMCD performance campaign is repeated.
 
+At the start of LS007, the repository owner reports that LS001–LS006 passed
+all 17 GitHub checks and merged through PR #12 at
+`615b8188305e2ef2067199f976b51e9e22ed0523`. Earlier archived records that say
+Windows verification was pending describe their original recording time;
+those historical artifacts are not rewritten. LS007 records newly executed
+local checks separately from the reported historical CI acceptance.
+
+LS007 pins its geometry-validation and optional-integration correction to
+`e3a0c58f9d261786f824e7bd4540971d36681b74` before generating the `ls007`
+snapshot. The prior active manifest is archived exactly as
+`docs/_static/release_evidence/history/release_evidence-ls006.json` and all
+referenced historical artifacts remain unchanged. The LS007 record includes
+an export-by-export API audit, real SHAP/LIME/Torch/GPyTorch compatibility
+checks, and genuine missing-dependency behavior. Its compatibility matrix is
+specific to the tested Python/package versions; optional redesign proposals
+are separate from implemented numerical validation fixes.
+
 Regenerate, review, and publish the case studies one at a time. Publishing a
 snapshot changes tracked documentation files, so commit FD002 before publishing
 FD004; the publisher intentionally refuses to create reviewed evidence from a

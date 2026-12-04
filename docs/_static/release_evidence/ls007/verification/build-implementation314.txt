@@ -1,0 +1,16 @@
+WARNING: The directory '/home/shohruh/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+Processing /tmp/robustcov-ls007
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: robustcov
+  Building wheel for robustcov (pyproject.toml): started
+  Building wheel for robustcov (pyproject.toml): finished with status 'done'
+  Created wheel for robustcov: filename=robustcov-0.3.0rc1-cp314-cp314-linux_x86_64.whl size=405284 sha256=5a59723306c2534889a95682be5204ac5b5b18ce795f33ab674435c8bf84d188
+  Stored in directory: /tmp/pip-ephem-wheel-cache-5qxk72op/wheels/92/f1/9b/00c0ccbe0398a437428278362b61741e9603d3c6a3f1cf528c
+Successfully built robustcov
+Installing collected packages: robustcov
+  Attempting uninstall: robustcov
+    Found existing installation: robustcov 0.3.0rc1
+    Uninstalling robustcov-0.3.0rc1:
+      Successfully uninstalled robustcov-0.3.0rc1
+Successfully installed robustcov-0.3.0rc1
