@@ -16,12 +16,25 @@ geometric quantities.
 from __future__ import annotations
 
 import warnings
+from numbers import Real
 
 import numpy as np
 
 
 # Relative symmetry tolerance; no absolute tolerance tied to covariance units.
 _SYMMETRY_RTOL = 1e-12
+
+
+def _symmetric_average(A: np.ndarray) -> np.ndarray:
+    """Average finite entries, retaining ordinary arithmetic and subnormals."""
+    with np.errstate(over="ignore", under="ignore"):
+        out = 0.5 * (A + A.T)
+        # Only sums that overflow need the half-before-add form. Applying it
+        # globally could erase otherwise representable subnormal entries.
+        overflow = np.isinf(out)
+        if np.any(overflow):
+            out[overflow] = 0.5 * A[overflow] + 0.5 * A.T[overflow]
+    return out
 
 
 def _as_square_matrix(A: np.ndarray, *, name: str = "A") -> np.ndarray:
@@ -37,10 +50,7 @@ def _as_square_matrix(A: np.ndarray, *, name: str = "A") -> np.ndarray:
         scaled = A / scale
         if np.max(np.abs(scaled - scaled.T)) > _SYMMETRY_RTOL:
             raise ValueError(f"{name} must be symmetric (relative tolerance 1e-12)")
-    # Preserve the original arithmetic except where adding would overflow.
-    if scale > np.finfo(float).max / 2:
-        return 0.5 * A + 0.5 * A.T
-    return 0.5 * (A + A.T)
+    return _symmetric_average(A)
 
 
 def _require_spd(A: np.ndarray, *, name: str = "A") -> np.ndarray:
@@ -67,12 +77,27 @@ def _eigh_spd(A: np.ndarray, *, name: str = "A", tol: float | None = None):
     return vals, vecs
 
 
+def _real_scalar(value, *, name: str):
+    """Accept real numeric scalars, including zero-dimensional numeric arrays."""
+    try:
+        value = np.asarray(value)
+        if value.ndim != 0:
+            raise ValueError
+        value = value.item()
+        if isinstance(value, (bool, np.bool_)) or not isinstance(value, Real):
+            raise ValueError
+        if not np.isfinite(float(value)):
+            raise ValueError
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError(f"{name} must be a finite real scalar") from exc
+    return value
+
+
 def _target_trace(p, dim: int) -> int:
     if p is None:
         return dim
     try:
-        if isinstance(p, (bool, np.bool_)) or np.ndim(p) != 0:
-            raise ValueError
+        p = _real_scalar(p, name="target trace")
         target = int(p)
         if target <= 0 or p != target:
             raise ValueError
@@ -145,29 +170,116 @@ def det_normalize(S: np.ndarray) -> np.ndarray:
     return out
 
 
+def _finite_symmetric_result(A: np.ndarray, *, name: str) -> np.ndarray:
+    if not np.all(np.isfinite(A)):
+        raise ValueError(f"{name} is not numerically representable")
+    return _symmetric_average(A)
+
+
+def _spd_result(A: np.ndarray, *, name: str) -> np.ndarray:
+    # Internal products need not satisfy the external symmetry tolerance
+    # before averaging. A finite, numerically SPD result is still required.
+    A = _finite_symmetric_result(A, name=name)
+    try:
+        return _require_spd(A, name=name)
+    except ValueError as exc:
+        raise ValueError(f"{name} is not numerically representable as SPD") from exc
+
+
+def _log_eigenpairs(A: np.ndarray, *, name: str = "A"):
+    try:
+        vals, vecs = _eigh_spd(A, name=name)
+        return np.log(vals), vecs
+    except (ValueError, np.linalg.LinAlgError):
+        # A finite SPD matrix can have an eigenvalue above float64's
+        # maximum. Factor a scale-free matrix before taking logarithms.
+        A = _require_spd(A, name=name)
+        scale = float(np.max(np.abs(A)))
+        vals, vecs = _eigh_spd(A / scale, name=f"scaled {name}")
+        return np.log(vals) + np.log(scale), vecs
+
+
+def _scale_by_log(A: np.ndarray, log_scale: float) -> np.ndarray:
+    """Scale a matrix without materializing a possibly overflowing scalar."""
+    if not np.isfinite(log_scale):
+        raise ValueError("matrix scale is not numerically representable")
+    with np.errstate(over="ignore", under="ignore", invalid="ignore", divide="ignore"):
+        return np.copysign(np.exp(np.log(np.abs(A)) + log_scale), A)
+
+
+def _spectral_spd_result(vecs, weights, log_weights, *, name: str):
+    # Keep the original spectral arithmetic whenever it is representable.
+    if np.any(weights == 0.0) or not np.all(np.isfinite(log_weights)):
+        raise ValueError(f"{name} is not numerically representable as SPD")
+    with np.errstate(over="ignore", under="ignore", invalid="ignore"):
+        if np.all(np.isfinite(weights)):
+            out = (vecs * weights) @ vecs.T
+            if np.all(np.isfinite(out)):
+                return _spd_result(out, name=name)
+        # A spectral weight (or an intermediate product) may exceed float64
+        # even though individual entries of the final matrix can be stored.
+        shift = float(np.max(log_weights))
+        scaled_weights = np.exp(log_weights - shift)
+        if np.any(scaled_weights == 0.0):
+            raise ValueError(f"{name} is not numerically representable as SPD")
+        scaled = (vecs * scaled_weights) @ vecs.T
+        out = _scale_by_log(_finite_symmetric_result(scaled, name=name), shift)
+    return _spd_result(out, name=name)
+
+
 def spd_power(A: np.ndarray, power: float) -> np.ndarray:
-    """Matrix power for a symmetric positive definite matrix."""
-    vals, vecs = _eigh_spd(A, name="A")
-    out = (vecs * (vals**power)) @ vecs.T
-    return 0.5 * (out + out.T)
+    """Matrix power for SPD input and a finite real scalar exponent.
+
+    Raise ValueError if a numerically SPD result cannot be represented.
+    """
+    power = float(_real_scalar(power, name="power"))
+    with np.errstate(over="ignore", under="ignore", invalid="ignore", divide="ignore"):
+        try:
+            vals, vecs = _eigh_spd(A, name="A")
+        except (ValueError, np.linalg.LinAlgError):
+            log_vals, vecs = _log_eigenpairs(A)
+            log_weights = log_vals * float(power)
+            weights = np.exp(log_weights)
+        else:
+            weights = vals**power
+            log_weights = np.log(vals) * float(power)
+    return _spectral_spd_result(vecs, weights, log_weights, name="SPD power result")
 
 
 def spd_log(A: np.ndarray) -> np.ndarray:
     """Principal matrix logarithm of an SPD matrix."""
-    vals, vecs = _eigh_spd(A, name="A")
-    out = (vecs * np.log(vals)) @ vecs.T
-    return 0.5 * (out + out.T)
+    log_vals, vecs = _log_eigenpairs(A)
+    out = (vecs * log_vals) @ vecs.T
+    return _finite_symmetric_result(out, name="SPD logarithm result")
 
 
 def spd_exp(A: np.ndarray) -> np.ndarray:
     """Matrix exponential of a symmetric matrix.
 
-    The input only needs to be symmetric; the result is SPD.
+    The input only needs to be symmetric; the result is SPD. Raise ValueError
+    if a numerically SPD result cannot be represented.
     """
     A = _as_square_matrix(A, name="A")
     vals, vecs = np.linalg.eigh(A)
-    out = (vecs * np.exp(vals)) @ vecs.T
-    return 0.5 * (out + out.T)
+    with np.errstate(over="ignore", under="ignore", invalid="ignore"):
+        weights = np.exp(vals)
+    return _spectral_spd_result(vecs, weights, vals, name="SPD exponential result")
+
+
+def _congruence(A_inv_sqrt, B):
+    # The validated operands define a symmetric matrix in exact arithmetic.
+    # Do not impose the external symmetry tolerance on the rounded product.
+    with np.errstate(over="ignore", under="ignore", invalid="ignore"):
+        C = A_inv_sqrt @ B @ A_inv_sqrt
+    return _finite_symmetric_result(C, name="A^{-1/2} B A^{-1/2}")
+
+
+def _endpoint_scales(A, B):
+    return float(np.max(np.abs(A))), float(np.max(np.abs(B)))
+
+
+def _extreme_scale_ratio(sa, sb):
+    return abs(np.log(sb) - np.log(sa)) > np.log(1e150)
 
 
 def affine_invariant_distance(A: np.ndarray, B: np.ndarray) -> float:
@@ -177,18 +289,24 @@ def affine_invariant_distance(A: np.ndarray, B: np.ndarray) -> float:
 
     ``|| log(A^{-1/2} B A^{-1/2}) ||_F``.
     """
-    A = _as_square_matrix(A, name="A")
+    A = _require_spd(A, name="A")
     B = _require_spd(B, name="B")
-    A_inv_sqrt = spd_power(A, -0.5)
-    C = A_inv_sqrt @ B @ A_inv_sqrt
-    # Both external operands have already been validated. This congruence
-    # is symmetric in exact arithmetic, but cancellation in the internal
-    # products can exceed the external-input relative symmetry tolerance
-    # for ill-conditioned matrices. Retain the original symmetric arithmetic
-    # before checking the SPD spectrum; do not clip or regularize eigenvalues.
-    C = 0.5 * (C + C.T)
-    vals, _ = _eigh_spd(C, name="A^{-1/2} B A^{-1/2}")
-    return float(np.linalg.norm(np.log(vals)))
+    if A.shape != B.shape:
+        raise ValueError("A and B must have the same shape")
+    sa, sb = _endpoint_scales(A, B)
+    if _extreme_scale_ratio(sa, sb):
+        # Separate the scalar ratio from the congruence: B/A may not be
+        # representable although its logarithm is.
+        C = _congruence(spd_power(A / sa, -0.5), B / sb)
+        log_vals, _ = _log_eigenpairs(C, name="scaled congruence")
+        log_vals = log_vals + (np.log(sb) - np.log(sa))
+    else:
+        C = _congruence(spd_power(A, -0.5), B)
+        log_vals, _ = _log_eigenpairs(C, name="A^{-1/2} B A^{-1/2}")
+    result = float(np.linalg.norm(log_vals))
+    if not np.isfinite(result):
+        raise ValueError("affine-invariant distance is not numerically representable")
+    return result
 
 
 def log_euclidean_distance(A: np.ndarray, B: np.ndarray) -> float:
@@ -219,21 +337,32 @@ def spd_geodesic(A: np.ndarray, B: np.ndarray, t: float) -> np.ndarray:
     t : float
         Geodesic parameter.  ``t=0`` returns ``A`` and ``t=1`` returns ``B``.
     """
-    A = _as_square_matrix(A, name="A")
+    A = _require_spd(A, name="A")
     B = _require_spd(B, name="B")
-    t = float(t)
-
-    A_sqrt = spd_power(A, 0.5)
-    A_inv_sqrt = spd_power(A, -0.5)
-    C = A_inv_sqrt @ B @ A_inv_sqrt
-    # Both external operands have already been validated. This congruence
-    # is symmetric in exact arithmetic, but cancellation in the internal
-    # products can exceed the external-input relative symmetry tolerance
-    # for ill-conditioned matrices. Retain the original symmetric arithmetic
-    # before checking the SPD spectrum; do not clip or regularize eigenvalues.
-    C = 0.5 * (C + C.T)
-    out = A_sqrt @ spd_power(C, t) @ A_sqrt
-    return 0.5 * (out + out.T)
+    if A.shape != B.shape:
+        raise ValueError("A and B must have the same shape")
+    t = float(_real_scalar(t, name="t"))
+    sa, sb = _endpoint_scales(A, B)
+    if _extreme_scale_ratio(sa, sb):
+        # A = sa*A0, B = sb*B0. The geodesic separates into the shape
+        # geodesic times sa**(1-t)*sb**t; never form the extreme ratio.
+        if t == 0.0:
+            return A
+        if t == 1.0:
+            return B
+        A0, B0 = A / sa, B / sb
+        root = spd_power(A0, 0.5)
+        C = _congruence(spd_power(A0, -0.5), B0)
+        with np.errstate(over="ignore", under="ignore", invalid="ignore"):
+            out = root @ spd_power(C, t) @ root
+            log_scale = (1.0 - t) * np.log(sa) + t * np.log(sb)
+        out = _scale_by_log(_finite_symmetric_result(out, name="scaled SPD geodesic"), log_scale)
+    else:
+        root = spd_power(A, 0.5)
+        C = _congruence(spd_power(A, -0.5), B)
+        with np.errstate(over="ignore", under="ignore", invalid="ignore"):
+            out = root @ spd_power(C, t) @ root
+    return _spd_result(out, name="SPD geodesic result")
 
 
 def _center_data(X: np.ndarray, location: np.ndarray | None = None) -> np.ndarray:
