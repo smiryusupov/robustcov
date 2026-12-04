@@ -96,7 +96,10 @@ no absolute eigenvalue floor that would reject a small, well-conditioned
 matrix merely because of its scale. Failure to factor or resolve the spectrum
 can still indicate numerical singularity, and successful factorization does
 not guarantee accurate inversion of an ill-conditioned matrix. No eigenvalue
-clipping or silent regularization is applied.
+clipping or silent regularization is applied. Internally constructed congruences
+of already validated symmetric matrices are explicitly symmetrized before their
+SPD checks; this accounts for cancellation roundoff without accepting arbitrary
+asymmetric external inputs.
 
 The optional trace target must be a positive integer (an integral real scalar
 is accepted for compatibility). Determinant normalization uses a log

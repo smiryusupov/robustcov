@@ -181,6 +181,12 @@ def affine_invariant_distance(A: np.ndarray, B: np.ndarray) -> float:
     B = _require_spd(B, name="B")
     A_inv_sqrt = spd_power(A, -0.5)
     C = A_inv_sqrt @ B @ A_inv_sqrt
+    # Both external operands have already been validated. This congruence
+    # is symmetric in exact arithmetic, but cancellation in the internal
+    # products can exceed the external-input relative symmetry tolerance
+    # for ill-conditioned matrices. Retain the original symmetric arithmetic
+    # before checking the SPD spectrum; do not clip or regularize eigenvalues.
+    C = 0.5 * (C + C.T)
     vals, _ = _eigh_spd(C, name="A^{-1/2} B A^{-1/2}")
     return float(np.linalg.norm(np.log(vals)))
 
@@ -220,6 +226,12 @@ def spd_geodesic(A: np.ndarray, B: np.ndarray, t: float) -> np.ndarray:
     A_sqrt = spd_power(A, 0.5)
     A_inv_sqrt = spd_power(A, -0.5)
     C = A_inv_sqrt @ B @ A_inv_sqrt
+    # Both external operands have already been validated. This congruence
+    # is symmetric in exact arithmetic, but cancellation in the internal
+    # products can exceed the external-input relative symmetry tolerance
+    # for ill-conditioned matrices. Retain the original symmetric arithmetic
+    # before checking the SPD spectrum; do not clip or regularize eigenvalues.
+    C = 0.5 * (C + C.T)
     out = A_sqrt @ spd_power(C, t) @ A_sqrt
     return 0.5 * (out + out.T)
 
