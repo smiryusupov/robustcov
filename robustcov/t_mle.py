@@ -27,9 +27,9 @@ def _loglik(d2, logdet, p, nu):
 class StudentTMaximumLikelihood(EstimatorMixin):
     """Exact t scale/location likelihood updates, fixed df or bounded ECME.
 
-    df=None estimates df in df_bounds by an observed-likelihood conditional
+    ``df=None`` estimates ``df`` in ``df_bounds`` by an observed-likelihood conditional
     maximization after each EM location/scale step. No trace normalization or
-    ridge is used during fitting. covariance_ is None if df_ <= 2.
+    ridge is used during fitting. ``covariance_`` is ``None`` if ``df_ <= 2``.
     This is a local optimizer; full rank does not guarantee existence of a
     bounded likelihood for every sample/df. Nonconvergence is explicit.
     """

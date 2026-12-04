@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Portability and documentation
+
+- Separate OpenMP threading from SIMD capability. Standard MSVC OpenMP 2.0 builds retain native candidate-level parallelism and use ordinary loops at SIMD sites; compilers advertising OpenMP 4.0 or newer retain SIMD. No experimental OpenMP runtime or fast-math flags are required. The accepted FastMCD loops, routing and statistical search contract are unchanged.
+- Fix literal fitted-attribute markup in the StudentTMaximumLikelihood docstring and the release-candidate title underline in the Sphinx changelog, without changing estimator behavior or historical release text.
+
 ### Performance
 
 - Retain the independently accepted FastMCD exact-distance optimization: large exact-search workloads (`n >= 2048`, `p >= 16`) use candidate-local 128-row tiles. Search budgets, support selection, calibration and statistical contracts are unchanged. The registered LS001 workload achieved a previously accepted local 1.292× speedup with exact search preservation; this historical result is not a portable performance guarantee or a new LS005 measurement.

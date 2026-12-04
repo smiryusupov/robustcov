@@ -1,6 +1,7 @@
 // Copyright 2026 Shohruh Miryusupov
 // SPDX-License-Identifier: Apache-2.0
 
+#include "openmp_compat.h"
 #include <pybind11/pybind11.h>
 #include <pybind11/numpy.h>
 #include <pybind11/stl.h>
@@ -455,7 +456,7 @@ static Mat mcd_exact_covariance(const Mat& X, const std::vector<int>& idx,
     for(int j=0;j<p;++j) for(int k=0;k<=j;++k) {
         double dot=0.; const double* a=z.data()+static_cast<size_t>(j)*h;
         const double* b=z.data()+static_cast<size_t>(k)*h;
-#ifdef _OPENMP
+#if ROBUSTCOV_HAS_OPENMP_SIMD
 #pragma omp simd reduction(+:dot)
 #endif
         for(int i=0;i<h;++i) dot+=a[i]*b[i];
@@ -479,13 +480,13 @@ static std::vector<double> mcd_exact_distances(const Mat& X,
         for(int i=0;i<n;++i) a[i]=X(i,j)-loc[j];
         for(int k=0;k<j;++k) {
             const double b=L(j,k); const double* v=z.data()+static_cast<size_t>(k)*n;
-#ifdef _OPENMP
+#if ROBUSTCOV_HAS_OPENMP_SIMD
 #pragma omp simd
 #endif
             for(int i=0;i<n;++i) a[i]-=b*v[i];
         }
         const double inv=1.0/L(j,j);
-#ifdef _OPENMP
+#if ROBUSTCOV_HAS_OPENMP_SIMD
 #pragma omp simd
 #endif
         for(int i=0;i<n;++i) {a[i]*=inv; d[i]+=a[i]*a[i];}
@@ -516,21 +517,21 @@ static std::vector<double> mcd_exact_distances_tiled(const Mat& Xt,
             double* a=scratch.data()+static_cast<size_t>(j)*tile;
             const double* x=Xt.a.data()+static_cast<size_t>(j)*n+start;
             const double center=loc[j];
-#ifdef _OPENMP
+#if ROBUSTCOV_HAS_OPENMP_SIMD
 #pragma omp simd
 #endif
             for(int i=0;i<count;++i) a[i]=x[i]-center;
             for(int k=0;k<j;++k) {
                 const double b=L(j,k);
                 const double* v=scratch.data()+static_cast<size_t>(k)*tile;
-#ifdef _OPENMP
+#if ROBUSTCOV_HAS_OPENMP_SIMD
 #pragma omp simd
 #endif
                 for(int i=0;i<count;++i) a[i]-=b*v[i];
             }
             const double inv=1.0/L(j,j);
             double* dst=d.data()+start;
-#ifdef _OPENMP
+#if ROBUSTCOV_HAS_OPENMP_SIMD
 #pragma omp simd
 #endif
             for(int i=0;i<count;++i) {a[i]*=inv; dst[i]+=a[i]*a[i];}

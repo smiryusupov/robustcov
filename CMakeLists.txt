@@ -6,6 +6,7 @@ project(robustcov_cpp LANGUAGES NONE)
 
 option(ROBUSTCOV_BUILD_NATIVE "Build the optional pybind11 extension" ON)
 option(ROBUSTCOV_ENABLE_SANITIZERS "Build the native extension with ASan and UBSan" OFF)
+option(ROBUSTCOV_ENABLE_OPENMP_SIMD "Use OpenMP SIMD when the compiler advertises OpenMP 4.0 or newer" ON)
 
 if(ROBUSTCOV_BUILD_NATIVE)
   enable_language(CXX)
@@ -17,6 +18,13 @@ if(ROBUSTCOV_BUILD_NATIVE)
   find_package(pybind11 CONFIG REQUIRED)
   find_package(OpenMP)
   pybind11_add_module(_robustcov_cpp src/robustcov_cpp.cpp)
+
+  # Threading (including MSVC's OpenMP 2.0 mode) is independent of SIMD.
+  # openmp_compat.h checks the compiler's _OPENMP feature date, not just
+  # whether FindOpenMP found a threading runtime. No experimental flags needed.
+  if(NOT ROBUSTCOV_ENABLE_OPENMP_SIMD)
+    target_compile_definitions(_robustcov_cpp PRIVATE ROBUSTCOV_DISABLE_OPENMP_SIMD=1)
+  endif()
 
   if(OpenMP_CXX_FOUND)
     target_link_libraries(_robustcov_cpp PRIVATE OpenMP::OpenMP_CXX)
