@@ -48,3 +48,28 @@ def test_pison_correction_and_native_mask():
 def test_insufficient_rows(n, search):
     with pytest.raises(ValueError, match="insufficient rows"):
         rc.FastMCD(search=search).fit(np.ones((n, 4)))
+
+
+@pytest.mark.parametrize("n,p", [(2047,16), (2048,16), (2049,16), (2053,17), (2053,15)])
+def test_exact_distance_route_boundaries_and_partial_tile(n, p):
+    # Small fixed search budget for engineering coverage only. The production
+    # acceptance workloads use the unchanged full, registered search budgets.
+    X = np.random.default_rng(42).normal(size=(n,p))
+    cpp = _native.require_native()
+    kw = dict(n_init=4, extra_full_starts=3, n_best=2,
+              max_iter=50, initial_c_steps=2, random_state=7,
+              exact=True, ceil_h=True, raw_consistency_factor=1.,
+              reweight_consistency_factor=1., reweight_cutoff=chi2.ppf(.975,p))
+    a = cpp.fit_fast_mcd(X, **kw)
+    b = cpp.fit_fast_mcd(X, **kw)
+    assert a['h'] == (n+p+2)//2 == int(a['raw_support'].sum())
+    assert a['converged']
+    np.testing.assert_array_equal(a['raw_support'], b['raw_support'])
+    np.testing.assert_array_equal(a['support'], b['support'])
+    assert a['c_step_objective_value'] == b['c_step_objective_value']
+    assert a['c_step_objective_value'] == pytest.approx(objective(X, a['raw_support']), abs=1e-8)
+    Z = X[a['raw_support']] - a['raw_location']
+    np.testing.assert_allclose(a['raw_covariance'], Z.T@Z/(len(Z)-1), rtol=1e-8, atol=1e-10)
+    np.linalg.cholesky(a['covariance'])
+    Q = X - a['location']
+    np.testing.assert_allclose(a['distances'], np.einsum('ij,jk,ik->i', Q, a['precision'], Q), rtol=1e-8, atol=1e-10)
