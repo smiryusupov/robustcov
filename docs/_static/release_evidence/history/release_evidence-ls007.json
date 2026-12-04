@@ -1,0 +1,202 @@
+{
+  "artifacts": {
+    "docs/_static/release_evidence/ls007/benchmarks/small_sample.csv": {
+      "bytes": 18651,
+      "sha256": "b008d5fcea6ea723898ea1adc266b0eafab7662f084a369e57a018cfe4d9aa67"
+    },
+    "docs/_static/release_evidence/ls007/benchmarks/small_sample_rank.png": {
+      "bytes": 98829,
+      "sha256": "2da7d0c5082e4c24408adf5673b9d6f4c06b66532aeff015e45f7b1606d41c26"
+    },
+    "docs/_static/release_evidence/ls007/benchmarks/small_sample_summary.csv": {
+      "bytes": 1371,
+      "sha256": "2aa61ff3545b9ae8391528047dad312942557196210b7412e59a915f045ead6a"
+    },
+    "docs/_static/release_evidence/ls007/benchmarks/speed.csv": {
+      "bytes": 9379,
+      "sha256": "aede3f0ee5bfebd1023db7d6e80c6dda7526b435665d14c93620e64c98d35bc7"
+    },
+    "docs/_static/release_evidence/ls007/benchmarks/speed.png": {
+      "bytes": 387104,
+      "sha256": "b196e78375c83ed39dfc14d59c4078f2c9c2202ebf41cb1d1483007b89b146b0"
+    },
+    "docs/_static/release_evidence/ls007/benchmarks/statistical_validation.json": {
+      "bytes": 2913,
+      "sha256": "07f21392392726b969fb50a1103dfee3a7ef8887c803dbd3fc8d1264c86b4c1d"
+    },
+    "docs/_static/release_evidence/ls007/examples/robust_explanations_iris.json": {
+      "bytes": 623,
+      "sha256": "7c3341e92a6c2bdb8f6d1c1ac92c0e57182d0170dfcb4a3b86cf3bf3ce113fd0"
+    },
+    "docs/_static/release_evidence/ls007/examples/robust_explanations_iris.png": {
+      "bytes": 41255,
+      "sha256": "54c907deda6ff63caa87e2e577c07feffbb1b785aa96cebe34e8f419b561bed2"
+    },
+    "docs/_static/release_evidence/ls007/examples/robust_explanations_iris_output.txt": {
+      "bytes": 260,
+      "sha256": "5eb552c5f98a95ca07a3f17ea0ee877e45c1d8a4883015f936e17a687d3e61bd"
+    }
+  },
+  "commands": [
+    "/tmp/robustcov-ls007-py314/bin/python benchmarks/small_sample_heavy_tail.py --profile quick --repeat 2 --csv docs/_static/release_evidence/ls007/benchmarks/small_sample.csv",
+    "/tmp/robustcov-ls007-py314/bin/python benchmarks/benchmark_summary.py --input docs/_static/release_evidence/ls007/benchmarks/small_sample.csv --csv docs/_static/release_evidence/ls007/benchmarks/small_sample_summary.csv",
+    "/tmp/robustcov-ls007-py314/bin/python examples/plot_benchmark_summary.py --input docs/_static/release_evidence/ls007/benchmarks/small_sample_summary.csv --metric mean_rank --output docs/_static/release_evidence/ls007/benchmarks/small_sample_rank.png",
+    "/tmp/robustcov-ls007-py314/bin/python benchmarks/speed_estimators.py --profile quick --repeat 2 --csv docs/_static/release_evidence/ls007/benchmarks/speed.csv",
+    "/tmp/robustcov-ls007-py314/bin/python examples/plot_speed_comparison.py --input docs/_static/release_evidence/ls007/benchmarks/speed.csv --output docs/_static/release_evidence/ls007/benchmarks/speed.png",
+    "/tmp/robustcov-ls007-py314/bin/python benchmarks/statistical_validation.py --json-output docs/_static/release_evidence/ls007/benchmarks/statistical_validation.json",
+    "/tmp/robustcov-ls007-py314/bin/python examples/robust_explanations_iris.py --json-output docs/_static/release_evidence/ls007/examples/robust_explanations_iris.json --plot-output docs/_static/release_evidence/ls007/examples/robust_explanations_iris.png"
+  ],
+  "environment": {
+    "lime": "0.2.0.1",
+    "machine": "x86_64",
+    "matplotlib": "3.11.2",
+    "numpy": "2.5.5",
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+    "python": "3.14.4",
+    "python_compiler": "GCC 15.2.0",
+    "python_implementation": "CPython",
+    "scikit_learn": "1.9.1",
+    "scipy": "1.18.1",
+    "shap": "0.54.1"
+  },
+  "generated_at_utc": "2026-12-04T21:36:20.003511+00:00",
+  "key_results": {
+    "classical_contamination_speed": {
+      "fastmcd_seconds": 0.015226,
+      "local_speed_ratio": 11.163667411007486,
+      "sklearn_mincovdet_seconds": 0.169978
+    },
+    "robust_explanations_iris": {
+      "contaminated_rows": 12,
+      "contaminated_rows_retained": 0,
+      "dataset": "sklearn Iris classes 0 and 1",
+      "lime": {
+        "available": true,
+        "contaminated_empirical_drift": 0.2094721480514683,
+        "drift_ratio": 0.07790080427788251,
+        "robust_reference_drift": 0.01631804880702506
+      },
+      "model": "standardized logistic regression",
+      "n_features": 4,
+      "n_training_rows": 75,
+      "robust_support_size": 62,
+      "schema_version": 1,
+      "shap": {
+        "available": true,
+        "contaminated_empirical_drift": 2.5275552789414255,
+        "drift_ratio": 0.1533197820993489,
+        "robust_reference_drift": 0.3875242246113584
+      }
+    },
+    "small_sample": {
+      "auto_robust_scatter": {
+        "appearances": "8",
+        "eligible": "8",
+        "failures": "0",
+        "mean_error": "0.6659",
+        "mean_rank": "1.8750",
+        "median_error": "0.5907",
+        "median_seconds": "0.037191",
+        "method": "robustcov RobustScatterSelector",
+        "not_applicable": "0",
+        "success_rate": "1.0000",
+        "successes": "8",
+        "win_rate": "0.7500"
+      },
+      "fastmcd": {
+        "appearances": "4",
+        "eligible": "4",
+        "failures": "0",
+        "mean_error": "0.9541",
+        "mean_rank": "8.0000",
+        "median_error": "0.8694",
+        "median_seconds": "0.010503",
+        "method": "robustcov FastMCD",
+        "not_applicable": "4",
+        "success_rate": "1.0000",
+        "successes": "4",
+        "win_rate": "0.0000"
+      },
+      "regularized_cauchy": {
+        "appearances": "8",
+        "eligible": "8",
+        "failures": "0",
+        "mean_error": "0.6808",
+        "mean_rank": "2.1250",
+        "median_error": "0.5950",
+        "median_seconds": "0.006831",
+        "method": "robustcov RegularizedCauchy",
+        "not_applicable": "0",
+        "success_rate": "1.0000",
+        "successes": "8",
+        "win_rate": "0.2500"
+      },
+      "sklearn_mincovdet": {
+        "appearances": "4",
+        "eligible": "4",
+        "failures": "0",
+        "mean_error": "1.1903",
+        "mean_rank": "7.7500",
+        "median_error": "0.8233",
+        "median_seconds": "0.011019",
+        "method": "sklearn MinCovDet",
+        "not_applicable": "4",
+        "success_rate": "1.0000",
+        "successes": "4",
+        "win_rate": "0.2500"
+      }
+    },
+    "statistical_validation": {
+      "contamination_curve": [
+        {
+          "contamination": 0.0,
+          "empirical_covariance_relative_error": 0.10694677479722653,
+          "fastmcd_covariance_relative_error": 0.11945367619478536,
+          "fastmcd_support_size": 233,
+          "passed": true
+        },
+        {
+          "contamination": 0.1,
+          "empirical_covariance_relative_error": 9.900877781799423,
+          "fastmcd_covariance_relative_error": 0.13867933280734498,
+          "fastmcd_support_size": 211,
+          "passed": true
+        },
+        {
+          "contamination": 0.2,
+          "empirical_covariance_relative_error": 17.648109898604428,
+          "fastmcd_covariance_relative_error": 0.12633483942063545,
+          "fastmcd_support_size": 189,
+          "passed": true
+        },
+        {
+          "contamination": 0.3,
+          "empirical_covariance_relative_error": 23.343028744671436,
+          "fastmcd_covariance_relative_error": 0.13224641287300717,
+          "fastmcd_support_size": 165,
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "sklearn_reference": {
+        "available": true,
+        "covariance_relative_error": 0.013366523452247226,
+        "distance_correlation": 0.9999999999999999,
+        "location_relative_error": 0.0,
+        "passed": true
+      }
+    }
+  },
+  "profile": {
+    "small_sample": "quick, repeat=2",
+    "speed": "quick, repeat=2",
+    "thread_environment": {
+      "MKL_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "2",
+      "OPENBLAS_NUM_THREADS": "1"
+    }
+  },
+  "schema_version": 1,
+  "source_revision": "e3a0c58f9d261786f824e7bd4540971d36681b74",
+  "source_tree_sha256": "85fd48fe9b335b53b8f5f93309d9af1949f825f565b6a6711ca0ae4dea0081b5"
+}

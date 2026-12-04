@@ -1,0 +1,79 @@
+{
+  "Windows_macOS_release_wheels": "Not locally certified; build-only workflow procedure is documented in delivery report.",
+  "accepted_baseline": "4d79cb4277261d83f75b52f5c225247a77baf8e0",
+  "current_source_tree_sha256": "c105917bf76569c905cbbf4bda896211cb8f9cf3d171ff5df7246bf39607fa19",
+  "fresh_artifact_count": 9,
+  "fresh_generation_command": "python scripts/generate_release_evidence.py --source-revision 7efd4ea1e00c28272d0467383986035768f5b16d --benchmark-dir docs/_static/release_evidence/ls009r1/benchmarks --example-dir docs/_static/release_evidence/ls009r1/examples",
+  "fresh_manifest_sha256": "55ee3b838b591d0bc1da20d668bbf0f83700cb825da80d6539d018b0a80950d5",
+  "future_verification": "Final artifact and full consumer-suite results are recorded in the LS009-R1 delivery report after this evidence commit; do not treat precommit focused result as the full suite.",
+  "historical_LS009_failure_record": {
+    "files": {
+      "SHA256SUMS": "8d540374c3abe88e094b389abfbe78c78a4eb13a0f276a5ec6373c999f472b19",
+      "all-artifact-hashes.json": "0b186fce809a15bab37f8cce8e920452ff4f3087d75dbe9925ab342d4e610fa6",
+      "artifact-inspection.json": "53dc5a1394910b4a48b3f24b46c7c008ffa218ec0c051918923b62acb1d1981d",
+      "certification-report.md": "74bb87c8129a9d945c2768038c52a7fca329ef8bc648c221002a9588fbe30a93",
+      "installed-suite312.txt.b64": "08ca3d7eba7d43778e1f1ea96f898d85c42311674c2b5b21399d92218e4e98fd",
+      "installed-suite312.xml.b64": "ab8ae0538354e34eff9ce92c86b135aec84460dd51f388a0aab7ab5c172e0a2a",
+      "installed-suite313.txt.b64": "a74493788b35a02e0e967d45b210c8291ac487435bfd68001070ffacb756cc8a",
+      "installed-suite313.xml.b64": "1085e3b3edb10214ed9a6b134a0a3fb16613d8f05fb9ce1adc3ae9315dc077b8",
+      "installed-suite314.txt.b64": "64064bb766d6b9dc1abc7ae0c980a57a2836ba63daed2ef8333741af27b27b5f",
+      "installed-suite314.xml.b64": "f30ed0e859846848c4e81c8b4c361719a0d23b3516ee79949adb66f51badce9f",
+      "regression-results.json": "5b2ce513f9ac30952e7713dd9de6ccbc3486f24e209c267531d460ef24662707",
+      "sdist-source-check.txt": "c27061040954807a64244e63c18723b440c37838b8ca446f7c1cfbc28a7a6f8d"
+    },
+    "lossless_base64": {
+      "installed-suite312.txt.b64": {
+        "decoded_bytes": 13894,
+        "decoded_original_name": "installed-suite312.txt",
+        "decoded_sha256": "3cfffb4c6f1b91c1fc0b96955577a016634505778f735e1b0cf0118c36ca8d2b"
+      },
+      "installed-suite312.xml.b64": {
+        "decoded_bytes": 144266,
+        "decoded_original_name": "installed-suite312.xml",
+        "decoded_sha256": "b5843d4f6a731c96241f7490253ebad0c495246beefc3cba8edf23319265cac2"
+      },
+      "installed-suite313.txt.b64": {
+        "decoded_bytes": 13894,
+        "decoded_original_name": "installed-suite313.txt",
+        "decoded_sha256": "926c21a586415acab1c3cee6070fbc54962054b80652ae2ffbc64f339d873119"
+      },
+      "installed-suite313.xml.b64": {
+        "decoded_bytes": 144266,
+        "decoded_original_name": "installed-suite313.xml",
+        "decoded_sha256": "999025540226928b7c826c66622f91b19e305f25125150ba2909b8f6f12df9e3"
+      },
+      "installed-suite314.txt.b64": {
+        "decoded_bytes": 13894,
+        "decoded_original_name": "installed-suite314.txt",
+        "decoded_sha256": "f927390a6f952184f12c63e018cfdcaeda3d3543811f5d52168ea59e878fae43"
+      },
+      "installed-suite314.xml.b64": {
+        "decoded_bytes": 144267,
+        "decoded_original_name": "installed-suite314.xml",
+        "decoded_sha256": "2aa9eedfb8aa53c1ba78388a3ef8a539597b27d0d5b70757a9562879645c9314"
+      }
+    },
+    "path": "docs/_static/release_evidence/history/ls009-pre-correction",
+    "status": "Authentic pre-correction report and logs; six raw failing test logs/JUnit files are losslessly base64 encoded to preserve bytes and satisfy whitespace checks. Other records are byte-for-byte copies. Not current verification."
+  },
+  "historical_manifest": {
+    "all_referenced_artifacts_preserved": true,
+    "path": "docs/_static/release_evidence/history/release_evidence-ls007.json",
+    "sha256": "ead18f9fd2a48224b66d9c02a4e5d3051c2f7c157c667641eedebc3c21d47d43",
+    "source_digest": "85fd48fe9b335b53b8f5f93309d9af1949f825f565b6a6711ca0ae4dea0081b5",
+    "source_revision": "e3a0c58f9d261786f824e7bd4540971d36681b74"
+  },
+  "implementation_parent": "4d79cb4277261d83f75b52f5c225247a77baf8e0",
+  "implementation_revision": "7efd4ea1e00c28272d0467383986035768f5b16d",
+  "precommit_new_sdist_regression": {
+    "command": "python -m pytest tests/test_release_rehearsal.py::test_built_sdist_runs_source_readiness_checks_without_extra_files -q",
+    "count": 1,
+    "status": "passed"
+  },
+  "recorded_at_utc": "2026-12-04T22:56:21.708498+00:00",
+  "registered_FastMCD_performance_campaign_repeated": false,
+  "schema_version": 1,
+  "scope": "Tracked ignore file only added to exact sdist include and allowlist/required list; packaging regression; build backend added to test extra. No numerical code, public API, package version or unrelated archive checks changed.",
+  "stage": "LS009-R1",
+  "statistical_validation_passed": true
+}
