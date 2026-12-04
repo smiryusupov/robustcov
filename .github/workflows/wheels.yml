@@ -111,12 +111,34 @@ jobs:
           python -m pip install cibuildwheel
 
       - name: Build wheels
+        if: matrix.os != 'windows-latest'
         env:
           CIBW_BUILD: "cp312-* cp313-* cp314-*"
           CIBW_SKIP: "*-musllinux_* *-win32"
           CIBW_ARCHS: ${{ matrix.archs }}
           MACOSX_DEPLOYMENT_TARGET: "11.0"
         run: python -m cibuildwheel --output-dir wheelhouse
+
+      - name: Select Windows MSVC toolchain
+        if: matrix.os == 'windows-latest'
+        run: python scripts/configure_windows_toolchain.py
+
+      - name: Build and verify Windows wheels
+        if: matrix.os == 'windows-latest'
+        shell: pwsh
+        env:
+          CIBW_BUILD: "cp312-* cp313-* cp314-*"
+          CIBW_SKIP: "*-musllinux_* *-win32"
+          CIBW_ARCHS: ${{ matrix.archs }}
+          CIBW_REPAIR_WHEEL_COMMAND_WINDOWS: 'python "{project}/scripts/repair_windows_wheel.py" "{wheel}" "{dest_dir}"'
+          CIBW_TEST_COMMAND_WINDOWS: 'python "{project}/scripts/installed_package_smoke.py" --expect-native yes --forbid-root "{project}" && python "{project}/scripts/windows_loaded_runtime.py" && python -m compileall -q "{project}/examples"'
+        run: |
+          python -m cibuildwheel --output-dir wheelhouse 2>&1 | Tee-Object -FilePath windows-build.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $wheels = @(Get-ChildItem wheelhouse/*.whl)
+          if ($wheels.Count -ne 3) { throw "Expected three Windows wheels; found $($wheels.Count)" }
+          python scripts/audit_windows_runtime.py @($wheels.FullName)
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Upload wheel artifacts
         uses: actions/upload-artifact@v4

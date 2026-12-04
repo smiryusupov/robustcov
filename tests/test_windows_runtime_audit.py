@@ -38,3 +38,187 @@ def test_flags_older_msvcp(tmp_path, version, expected):
 def test_rejects_bad_pe():
     with pytest.raises(ValueError):
         audit.pe_header(b'bad')
+
+
+def load_script(name, monkeypatch):
+    import sys
+    monkeypatch.syspath_prepend(str(Path(__file__).parents[1] / 'scripts'))
+    spec = importlib.util.spec_from_file_location(name, Path(__file__).parents[1] / 'scripts' / (name + '.py'))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def redist_tree(root, version=(14, 52, 1, 0)):
+    redist = root / 'VC/Redist/MSVC/14.52.1/x64'
+    crt = redist / 'Microsoft.VC145.CRT'
+    omp = redist / 'Microsoft.VC145.OpenMP'
+    crt.mkdir(parents=True)
+    omp.mkdir()
+    for name in ('msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll'):
+        (crt / name).write_bytes(pe(runtime=version))
+    (omp / 'vcomp140.dll').write_bytes(pe(runtime=version))
+    return crt, omp
+
+
+def test_discover_official_complete_tree(tmp_path, monkeypatch):
+    module = load_script('repair_windows_wheel', monkeypatch)
+    crt, omp = redist_tree(tmp_path)
+    result = module.discover([tmp_path], (14, 52), signature=lambda path: True)
+    assert Path(result['crt']) == crt
+    assert Path(result['openmp']) == omp
+    assert set(result['dlls']) == set(module.DLLS)
+
+
+@pytest.mark.parametrize('defect', ['old', 'missing', 'arch', 'signature', 'outside'])
+def test_discovery_fails_closed(tmp_path, monkeypatch, defect):
+    module = load_script('repair_windows_wheel', monkeypatch)
+    crt, omp = redist_tree(tmp_path)
+    target = crt / 'msvcp140.dll'
+    signature = lambda path: True
+    if defect == 'old':
+        target.write_bytes(pe(runtime=(14, 40, 1, 0)))
+    elif defect == 'missing':
+        target.unlink()
+    elif defect == 'arch':
+        data = pe(runtime=(14, 52, 1, 0))
+        struct.pack_into('<H', data, 68, 0x14c)
+        target.write_bytes(data)
+    elif defect == 'signature':
+        signature = lambda path: False
+    elif defect == 'outside':
+        other = tmp_path / 'outside.dll'
+        other.write_bytes(pe(runtime=(14, 52, 1, 0)))
+        original_resolve = Path.resolve
+        def resolve_outside(path, *args, **kwargs):
+            if path == target:
+                return original_resolve(other, *args, **kwargs)
+            return original_resolve(path, *args, **kwargs)
+        monkeypatch.setattr(Path, 'resolve', resolve_outside)
+    with pytest.raises(ValueError, match='no complete signed Microsoft'):
+        module.discover([tmp_path], (14, 52), signature=signature)
+
+
+def test_repair_failure_propagates(tmp_path, monkeypatch):
+    import subprocess
+    module = load_script('repair_windows_wheel', monkeypatch)
+    monkeypatch.setattr(module.sys, 'platform', 'win32')
+    monkeypatch.setenv('SystemRoot', str(tmp_path))
+    monkeypatch.setenv('ROBUSTCOV_VS_INSTANCE', str(tmp_path))
+    monkeypatch.setenv('ROBUSTCOV_VS_TOOLSET', '14.52.1')
+    monkeypatch.setattr(module, 'linker_from_wheel', lambda wheel: (14, 52))
+    monkeypatch.setattr(module, 'registered_instances', lambda: [tmp_path])
+    monkeypatch.setattr(module, 'discover', lambda instances, minimum: {'crt': str(tmp_path), 'openmp': str(tmp_path)})
+    def fail(*args, **kwargs):
+        raise subprocess.CalledProcessError(1, args[0])
+    monkeypatch.setattr(module.subprocess, 'run', fail)
+    with pytest.raises(subprocess.CalledProcessError):
+        module.repair(tmp_path / 'in.whl', tmp_path / 'out')
+
+
+def test_loaded_runtime_rejects_unexpected_location(tmp_path, monkeypatch):
+    module = load_script('windows_loaded_runtime', monkeypatch)
+    other = tmp_path / 'other' / 'msvcp140-abc.dll'
+    other.parent.mkdir()
+    other.write_bytes(pe(runtime=(14, 52, 1, 0)))
+    with pytest.raises(ValueError, match='unexpected location'):
+        module.validate([other], tmp_path / 'site' / 'robustcov', (14, 52))
+
+
+def test_select_toolchain_from_registered_layout(tmp_path, monkeypatch):
+    module = load_script('configure_windows_toolchain', monkeypatch)
+    default = tmp_path / 'VC/Auxiliary/Build/Microsoft.VCToolsVersion.default.txt'
+    default.parent.mkdir(parents=True)
+    default.write_text('14.52.37025\n')
+    bin_dir = tmp_path / 'VC/Tools/MSVC/14.52.37025/bin/Hostx64/x64'
+    bin_dir.mkdir(parents=True)
+    (bin_dir / 'cl.exe').touch()
+    (bin_dir / 'link.exe').touch()
+    version, compiler, linker = module.choose(tmp_path)
+    assert version == '14.52.37025' and compiler.name == 'cl.exe' and linker.name == 'link.exe'
+    (bin_dir / 'link.exe').unlink()
+    with pytest.raises(ValueError, match='compiler/linker missing'):
+        module.choose(tmp_path)
+
+
+def test_toolset_mismatch_rejected_before_repair(tmp_path, monkeypatch):
+    module = load_script('repair_windows_wheel', monkeypatch)
+    monkeypatch.setattr(module.sys, 'platform', 'win32')
+    monkeypatch.setenv('ROBUSTCOV_VS_INSTANCE', str(tmp_path))
+    monkeypatch.setenv('ROBUSTCOV_VS_TOOLSET', '14.40.1')
+    monkeypatch.setattr(module, 'registered_instances', lambda: [tmp_path])
+    monkeypatch.setattr(module, 'linker_from_wheel', lambda path: (14, 52))
+    with pytest.raises(ValueError, match='does not match configured toolset'):
+        module.repair(tmp_path / 'in.whl', tmp_path / 'out')
+
+
+def test_record_and_tag_validation(tmp_path):
+    import base64
+    import hashlib
+    import csv
+    import io
+    wheel = tmp_path / 'robustcov-0.3.0rc1-cp314-cp314-win_amd64.whl'
+    metadata = b'Wheel-Version: 1.0\nTag: cp314-cp314-win_amd64\n'
+    record_name = 'robustcov-0.3.0rc1.dist-info/RECORD'
+    info_name = 'robustcov-0.3.0rc1.dist-info/WHEEL'
+    digest = base64.urlsafe_b64encode(hashlib.sha256(metadata).digest()).decode().rstrip('=')
+    records = io.StringIO(newline='')
+    writer = csv.writer(records)
+    writer.writerow([info_name, 'sha256=' + digest, str(len(metadata))])
+    writer.writerow([record_name, '', ''])
+    with zipfile.ZipFile(wheel, 'w') as archive:
+        archive.writestr(info_name, metadata)
+        archive.writestr(record_name, records.getvalue())
+    assert audit.verify_integrity(wheel) == ['cp314-cp314-win_amd64']
+    with zipfile.ZipFile(wheel, 'w') as archive:
+        archive.writestr(info_name, metadata + b'tampered')
+        archive.writestr(record_name, records.getvalue())
+    with pytest.raises(ValueError, match='RECORD mismatch'):
+        audit.verify_integrity(wheel)
+
+
+def test_rejects_unexpected_transitive_import():
+    audit.verify_imports({'robustcov/a.pyd': ['python314.dll', 'KERNEL32.dll', 'msvcp140-abc.dll'],
+                          'robustcov.libs/msvcp140-abc.dll': ['VCRUNTIME140.dll']})
+    with pytest.raises(ValueError, match='unexpected dependency'):
+        audit.verify_imports({'robustcov/a.pyd': ['from_java.dll']})
+
+
+def test_rejects_runtime_with_older_build_number(tmp_path, monkeypatch):
+    module = load_script('repair_windows_wheel', monkeypatch)
+    redist_tree(tmp_path, version=(14, 52, 100, 0))
+    with pytest.raises(ValueError, match='no complete signed Microsoft'):
+        module.discover([tmp_path], (14, 52, 200), signature=lambda path: True)
+
+
+def test_extension_must_reference_bundled_runtimes():
+    imports = {'robustcov/_robustcov_cpp.cp314-win_amd64.pyd': ['msvcp140-abc.dll', 'vcomp140-xyz.dll', 'vcruntime140.dll', 'vcruntime140_1.dll'],
+               'robustcov.libs/msvcp140-abc.dll': [], 'robustcov.libs/vcomp140-xyz.dll': []}
+    audit.verify_linkage(imports)
+    imports['robustcov/_robustcov_cpp.cp314-win_amd64.pyd'].remove('vcomp140-xyz.dll')
+    with pytest.raises(ValueError, match='does not import the verified bundled'):
+        audit.verify_linkage(imports)
+
+
+def test_loaded_vcruntime_provenance_and_version(tmp_path, monkeypatch):
+    module = load_script('windows_loaded_runtime', monkeypatch)
+    site = tmp_path / 'site'
+    libs = site / 'robustcov.libs'
+    libs.mkdir(parents=True)
+    python_home = tmp_path / 'python'
+    python_home.mkdir()
+    monkeypatch.setattr(module.sys, 'base_prefix', str(python_home))
+    monkeypatch.setenv('SystemRoot', str(tmp_path / 'windows'))
+    monkeypatch.setattr(module, 'microsoft_signed', lambda path: True)
+    paths = [libs / 'msvcp140-abc.dll', libs / 'vcomp140-def.dll',
+             python_home / 'vcruntime140.dll', python_home / 'vcruntime140_1.dll']
+    for path in paths:
+        path.write_bytes(pe(runtime=(14, 52, 200, 0)))
+    assert len(module.validate(paths, site / 'robustcov', (14, 52, 100))) == 4
+    paths[-1].write_bytes(pe(runtime=(14, 40, 100, 0)))
+    with pytest.raises(ValueError, match='older than linker'):
+        module.validate(paths, site / 'robustcov', (14, 52, 100))
+    paths[-1].write_bytes(pe(runtime=(14, 52, 200, 0)))
+    monkeypatch.setattr(module, 'microsoft_signed', lambda path: False)
+    with pytest.raises(ValueError, match='not signed by Microsoft'):
+        module.validate(paths, site / 'robustcov', (14, 52, 100))
