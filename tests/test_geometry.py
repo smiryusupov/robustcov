@@ -184,3 +184,21 @@ def test_spd_rejects_nonrepresentable_normalized_result():
 def test_tyler_det_residual_rank_screen_uses_directions_not_radii():
     X = np.array([[1e-100, 0.], [0., 1e100]])
     assert tyler_fixed_point_residual(np.eye(2), X, normalize="det") == pytest.approx(0.0, abs=1e-12)
+
+
+@pytest.mark.parametrize("a_dim,b_dim", [(1, 2), (2, 1), (2, 3)])
+@pytest.mark.parametrize("operation", [affine_invariant_distance, log_euclidean_distance,
+                                      lambda a, b: spd_geodesic(a, b, .5)])
+def test_pairwise_spd_operations_require_matching_dimensions(a_dim, b_dim, operation):
+    with pytest.raises(ValueError, match="same shape"):
+        operation(np.eye(a_dim), np.eye(b_dim))
+
+
+def test_deprecated_log_distance_retains_warning_and_dimension_validation():
+    from robustcov.geometry import logeuclidean_distance
+    with pytest.warns(DeprecationWarning, match="log_euclidean_distance"):
+        with pytest.raises(ValueError, match="same shape"):
+            logeuclidean_distance(np.eye(1), np.eye(2))
+    A, B = _spd(), 2 * _spd()
+    with pytest.warns(DeprecationWarning):
+        assert logeuclidean_distance(A, B) == log_euclidean_distance(A, B)

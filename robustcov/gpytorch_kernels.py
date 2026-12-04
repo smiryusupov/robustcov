@@ -30,12 +30,18 @@ else:
 
 
 class _BaseRobustMahalanobisTorchKernel(_KernelBase):
-    """Shared GPyTorch adapter for frozen robust Mahalanobis metrics."""
+    """Frozen full-matrix metrics with one scalar lengthscale per batch.
+
+    Per-feature ARD lengthscales are unsupported: the precision matrix supplies
+    the feature geometry. Standard GPyTorch batch shapes remain supported.
+    """
 
     has_lengthscale = True
 
     def __init__(self, precision, center=None, ridge=0.0, **kwargs):
         _require_gpytorch()
+        if kwargs.get("ard_num_dims") not in (None, 1):
+            raise ValueError("per-feature ARD is unsupported for the frozen full-matrix metric")
         super().__init__(**kwargs)
         precision_t = torch.as_tensor(np.asarray(precision, dtype=np.float64))
         if precision_t.ndim != 2 or precision_t.shape[0] != precision_t.shape[1]:
@@ -78,7 +84,8 @@ class RobustMahalanobisRBFKernel(_BaseRobustMahalanobisTorchKernel):
 
     def forward(self, x1, x2, diag=False, **params):
         d2 = self._distance(x1, x2, diag=diag, **params)
-        ls2 = self.lengthscale.squeeze().pow(2)
+        lengthscale = self.lengthscale.squeeze(-1) if diag else self.lengthscale
+        ls2 = lengthscale.pow(2)
         return torch.exp(-0.5 * d2 / ls2)
 
 
@@ -88,11 +95,12 @@ class RobustMahalanobisMaternKernel(_BaseRobustMahalanobisTorchKernel):
     def __init__(self, precision, center=None, ridge=0.0, nu=1.5, **kwargs):
         super().__init__(precision=precision, center=center, ridge=ridge, **kwargs)
         self.nu = float(nu)
-        if self.nu not in {0.5, 1.5, 2.5} and not math.isinf(self.nu):
+        if self.nu not in {0.5, 1.5, 2.5, math.inf}:
             raise ValueError("GPyTorch adapter supports nu=0.5, 1.5, 2.5, or np.inf")
 
     def forward(self, x1, x2, diag=False, **params):
-        d = torch.sqrt(self._distance(x1, x2, diag=diag, **params).clamp_min(0)) / self.lengthscale.squeeze()
+        lengthscale = self.lengthscale.squeeze(-1) if diag else self.lengthscale
+        d = torch.sqrt(self._distance(x1, x2, diag=diag, **params).clamp_min(0)) / lengthscale
         if math.isinf(self.nu):
             return torch.exp(-0.5 * d.pow(2))
         if self.nu == 0.5:

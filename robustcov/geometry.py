@@ -310,9 +310,11 @@ def affine_invariant_distance(A: np.ndarray, B: np.ndarray) -> float:
 
 
 def log_euclidean_distance(A: np.ndarray, B: np.ndarray) -> float:
-    """Log-Euclidean distance between two SPD matrices."""
+    """Log-Euclidean distance between two SPD matrices of the same shape."""
     LA = spd_log(A)
     LB = spd_log(B)
+    if LA.shape != LB.shape:
+        raise ValueError("A and B must have the same shape")
     return float(np.linalg.norm(LA - LB, ord="fro"))
 
 

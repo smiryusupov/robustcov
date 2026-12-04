@@ -16,6 +16,7 @@ PRIMARY_MODULES: dict[str, frozenset[str]] = {
             "test_external_datasets.py",
             "test_external_snapshot_publisher.py",
             "test_sklearn_interoperability.py",
+            "test_optional_integration_contracts.py",
             "test_public_api_contract.py",
         }
     ),

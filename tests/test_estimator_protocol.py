@@ -9,14 +9,16 @@ import pytest
 from sklearn.base import clone
 
 import robustcov as rc
+import robustcov.experimental as experimental
 
 
 def _public_estimator_classes():
     classes = {}
-    for name in rc.__all__:
-        obj = getattr(rc, name, None)
-        if inspect.isclass(obj) and hasattr(obj, "fit"):
-            classes.setdefault(obj, name)
+    for namespace in (rc, experimental):
+        for name in namespace.__all__:
+            obj = getattr(namespace, name, None)
+            if inspect.isclass(obj) and hasattr(obj, "fit"):
+                classes.setdefault(obj, name)
     return tuple(sorted(classes, key=lambda cls: (cls.__module__, cls.__name__)))
 
 
