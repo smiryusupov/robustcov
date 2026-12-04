@@ -1,0 +1,7 @@
+{
+  "native": "/tmp/robustcov-ls005-venv/lib/python3.14/site-packages/robustcov/_robustcov_cpp.cpython-314-x86_64-linux-gnu.so",
+  "sha256": "86667484071b07fee4151742e36c9f7ec8faa2ac6c6024b756208bb3cd3e2580",
+  "identical_to_accepted_LS004_native": true,
+  "native_api": 2,
+  "openmp": true
+}

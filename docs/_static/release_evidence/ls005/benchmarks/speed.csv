@@ -1,0 +1,49 @@
+workload,workload_label,n,p,contamination,df,family,method,experimental,status,reason,median_seconds,min_seconds,max_seconds,selected_estimator,note
+classical_contamination,Low-dimensional row contamination,800,8,0.1,inf,high-breakdown subset,robustcov FastMCD,False,ok,,0.016803,0.015205,0.018401,,native classical MCD
+classical_contamination,Low-dimensional row contamination,800,8,0.1,inf,high-breakdown regularized subset,robustcov MRCD,False,ok,,0.014287,0.013569,0.015006,,regularized subset estimator for p close to or above n
+classical_contamination,Low-dimensional row contamination,800,8,0.1,inf,deterministic high-breakdown,robustcov DetS,False,ok,,0.171129,0.154913,0.187346,,deterministic S-estimator
+classical_contamination,Low-dimensional row contamination,800,8,0.1,inf,deterministic high-breakdown,robustcov DetMM,False,ok,,0.190122,0.145844,0.234401,,high-breakdown start with efficient MM refinement
+classical_contamination,Low-dimensional row contamination,800,8,0.1,inf,elliptical shape,robustcov TylerShape,False,ok,,0.001946,0.001671,0.002222,,unregularized affine-equivariant shape
+classical_contamination,Low-dimensional row contamination,800,8,0.1,inf,regularized elliptical shape,robustcov RegularizedTyler,False,ok,,0.001516,0.001446,0.001586,,regularized Tyler shape
+classical_contamination,Low-dimensional row contamination,800,8,0.1,inf,regularized elliptical shape,robustcov KLRegularizedTyler,False,ok,,0.001393,0.001378,0.001408,,KL-labelled regularized Tyler interface
+classical_contamination,Low-dimensional row contamination,800,8,0.1,inf,regularized elliptical shape,robustcov WieselTyler,False,ok,,0.001370,0.001362,0.001378,,Wiesel-labelled regularized Tyler interface
+classical_contamination,Low-dimensional row contamination,800,8,0.1,inf,heavy-tail M-scatter,robustcov StudentT(df=3),False,ok,,0.003087,0.003015,0.003159,,Student-t radial weights
+classical_contamination,Low-dimensional row contamination,800,8,0.1,inf,heavy-tail M-scatter,robustcov RegularizedCauchy,False,ok,,0.003007,0.003003,0.003012,,redescending Cauchy-like radial weights
+classical_contamination,Low-dimensional row contamination,800,8,0.1,inf,experimental elliptical shape,robustcov HellingerTyler (experimental),True,ok,,0.004185,0.004133,0.004237,,experimental square-root shrinkage prototype
+classical_contamination,Low-dimensional row contamination,800,8,0.1,inf,automatic selection workflow,robustcov RobustScatterSelector,False,ok,,0.019332,0.019246,0.019419,RegularizedTyler,runtime includes fitting and selecting multiple candidates
+classical_contamination,Low-dimensional row contamination,800,8,0.1,inf,classical / shrinkage,sklearn Empirical,False,ok,,0.001200,0.000322,0.002079,,non-robust reference
+classical_contamination,Low-dimensional row contamination,800,8,0.1,inf,classical / shrinkage,sklearn LedoitWolf,False,ok,,0.000278,0.000249,0.000307,,linear shrinkage reference
+classical_contamination,Low-dimensional row contamination,800,8,0.1,inf,classical / shrinkage,sklearn OAS,False,ok,,0.000184,0.000173,0.000194,,oracle-approximating shrinkage reference
+classical_contamination,Low-dimensional row contamination,800,8,0.1,inf,high-breakdown subset,sklearn MinCovDet,False,ok,,0.148543,0.148183,0.148903,,classical MCD reference
+heavy_tail,Moderate-dimensional Student-t tails,500,20,0.0,3.0,high-breakdown subset,robustcov FastMCD,False,ok,,0.027687,0.027035,0.028339,,native classical MCD
+heavy_tail,Moderate-dimensional Student-t tails,500,20,0.0,3.0,high-breakdown regularized subset,robustcov MRCD,False,ok,,0.012957,0.012619,0.013295,,regularized subset estimator for p close to or above n
+heavy_tail,Moderate-dimensional Student-t tails,500,20,0.0,3.0,deterministic high-breakdown,robustcov DetS,False,ok,,0.142851,0.138058,0.147645,,deterministic S-estimator
+heavy_tail,Moderate-dimensional Student-t tails,500,20,0.0,3.0,deterministic high-breakdown,robustcov DetMM,False,ok,,0.201763,0.157877,0.245650,,high-breakdown start with efficient MM refinement
+heavy_tail,Moderate-dimensional Student-t tails,500,20,0.0,3.0,elliptical shape,robustcov TylerShape,False,ok,,0.002175,0.002143,0.002207,,unregularized affine-equivariant shape
+heavy_tail,Moderate-dimensional Student-t tails,500,20,0.0,3.0,regularized elliptical shape,robustcov RegularizedTyler,False,ok,,0.001932,0.001904,0.001960,,regularized Tyler shape
+heavy_tail,Moderate-dimensional Student-t tails,500,20,0.0,3.0,regularized elliptical shape,robustcov KLRegularizedTyler,False,ok,,0.001856,0.001840,0.001871,,KL-labelled regularized Tyler interface
+heavy_tail,Moderate-dimensional Student-t tails,500,20,0.0,3.0,regularized elliptical shape,robustcov WieselTyler,False,ok,,0.001834,0.001827,0.001840,,Wiesel-labelled regularized Tyler interface
+heavy_tail,Moderate-dimensional Student-t tails,500,20,0.0,3.0,heavy-tail M-scatter,robustcov StudentT(df=3),False,ok,,0.002715,0.002639,0.002791,,Student-t radial weights
+heavy_tail,Moderate-dimensional Student-t tails,500,20,0.0,3.0,heavy-tail M-scatter,robustcov RegularizedCauchy,False,ok,,0.002646,0.002628,0.002663,,redescending Cauchy-like radial weights
+heavy_tail,Moderate-dimensional Student-t tails,500,20,0.0,3.0,experimental elliptical shape,robustcov HellingerTyler (experimental),True,ok,,0.004261,0.004072,0.004450,,experimental square-root shrinkage prototype
+heavy_tail,Moderate-dimensional Student-t tails,500,20,0.0,3.0,automatic selection workflow,robustcov RobustScatterSelector,False,ok,,0.016943,0.016782,0.017104,StudentTScatter,runtime includes fitting and selecting multiple candidates
+heavy_tail,Moderate-dimensional Student-t tails,500,20,0.0,3.0,classical / shrinkage,sklearn Empirical,False,ok,,0.000519,0.000381,0.000657,,non-robust reference
+heavy_tail,Moderate-dimensional Student-t tails,500,20,0.0,3.0,classical / shrinkage,sklearn LedoitWolf,False,ok,,0.000374,0.000349,0.000399,,linear shrinkage reference
+heavy_tail,Moderate-dimensional Student-t tails,500,20,0.0,3.0,classical / shrinkage,sklearn OAS,False,ok,,0.000226,0.000210,0.000243,,oracle-approximating shrinkage reference
+heavy_tail,Moderate-dimensional Student-t tails,500,20,0.0,3.0,high-breakdown subset,sklearn MinCovDet,False,ok,,0.018119,0.017935,0.018302,,classical MCD reference
+high_dimensional,High-dimensional heavy tails (p > n),90,120,0.0,3.0,high-breakdown subset,robustcov FastMCD,False,not_applicable,requires default MCD support h > p,,,,,native classical MCD
+high_dimensional,High-dimensional heavy tails (p > n),90,120,0.0,3.0,high-breakdown regularized subset,robustcov MRCD,False,ok,,0.016881,0.016640,0.017122,,regularized subset estimator for p close to or above n
+high_dimensional,High-dimensional heavy tails (p > n),90,120,0.0,3.0,deterministic high-breakdown,robustcov DetS,False,not_applicable,requires ceil(n / 2) > p,,,,,deterministic S-estimator
+high_dimensional,High-dimensional heavy tails (p > n),90,120,0.0,3.0,deterministic high-breakdown,robustcov DetMM,False,not_applicable,requires ceil(n / 2) > p,,,,,high-breakdown start with efficient MM refinement
+high_dimensional,High-dimensional heavy tails (p > n),90,120,0.0,3.0,elliptical shape,robustcov TylerShape,False,not_applicable,requires n > p,,,,,unregularized affine-equivariant shape
+high_dimensional,High-dimensional heavy tails (p > n),90,120,0.0,3.0,regularized elliptical shape,robustcov RegularizedTyler,False,ok,,0.136826,0.136073,0.137580,,regularized Tyler shape
+high_dimensional,High-dimensional heavy tails (p > n),90,120,0.0,3.0,regularized elliptical shape,robustcov KLRegularizedTyler,False,ok,,0.138263,0.136820,0.139705,,KL-labelled regularized Tyler interface
+high_dimensional,High-dimensional heavy tails (p > n),90,120,0.0,3.0,regularized elliptical shape,robustcov WieselTyler,False,ok,,0.137354,0.136383,0.138326,,Wiesel-labelled regularized Tyler interface
+high_dimensional,High-dimensional heavy tails (p > n),90,120,0.0,3.0,heavy-tail M-scatter,robustcov StudentT(df=3),False,ok,,0.050795,0.050632,0.050957,,Student-t radial weights
+high_dimensional,High-dimensional heavy tails (p > n),90,120,0.0,3.0,heavy-tail M-scatter,robustcov RegularizedCauchy,False,ok,,0.030915,0.030849,0.030981,,redescending Cauchy-like radial weights
+high_dimensional,High-dimensional heavy tails (p > n),90,120,0.0,3.0,experimental elliptical shape,robustcov HellingerTyler (experimental),True,ok,,0.381916,0.381681,0.382151,,experimental square-root shrinkage prototype
+high_dimensional,High-dimensional heavy tails (p > n),90,120,0.0,3.0,automatic selection workflow,robustcov RobustScatterSelector,False,ok,,0.270295,0.255573,0.285016,StudentTScatter,runtime includes fitting and selecting multiple candidates
+high_dimensional,High-dimensional heavy tails (p > n),90,120,0.0,3.0,classical / shrinkage,sklearn Empirical,False,ok,,0.001413,0.001150,0.001676,,non-robust reference
+high_dimensional,High-dimensional heavy tails (p > n),90,120,0.0,3.0,classical / shrinkage,sklearn LedoitWolf,False,ok,,0.001196,0.001185,0.001207,,linear shrinkage reference
+high_dimensional,High-dimensional heavy tails (p > n),90,120,0.0,3.0,classical / shrinkage,sklearn OAS,False,ok,,0.001100,0.001091,0.001108,,oracle-approximating shrinkage reference
+high_dimensional,High-dimensional heavy tails (p > n),90,120,0.0,3.0,high-breakdown subset,sklearn MinCovDet,False,not_applicable,requires default MCD support h > p,,,,,classical MCD reference

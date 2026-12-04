@@ -1,0 +1,185 @@
+{
+  "acceptance_provenance": [
+    {
+      "commit": "8a83cf2442fb511c483a02cf587ba647be717561",
+      "decision": "ACCEPTED",
+      "evidence_status": "Prior independently accepted result supplied by repository owner; original registered campaign not rerun in LS005.",
+      "historical_registered_speedup": 1.292,
+      "original_campaign_harness_reexecuted": false,
+      "scope": "Registered FastMCD target workload, exact search preservation; not a portable ratio and not the quick release snapshot.",
+      "stage": "LS001"
+    },
+    {
+      "commit": "2a17e5d85c75dbe2363336cabb9b9d38c233b02f",
+      "decision": "REVISION REQUIRED",
+      "evidence_status": "Historical review",
+      "finding": "8 incorrect exceptions in 228-case representable geodesic grid",
+      "report": {
+        "path": "docs/_static/release_evidence/history/ls002-independent-review.md",
+        "sha256": "3b8c5535c14a47617ca2ffc586557e03f761cf46dcca8caed1cc9645b010bfe5",
+        "status": "historical review, copied byte-for-byte; not newly executed in LS005"
+      },
+      "stage": "LS002"
+    },
+    {
+      "commit": "caaf27b2aef74c547d3b43c19f00a9053b19bbb4",
+      "decision": "ACCEPTED",
+      "evidence_status": "Historical review",
+      "report": {
+        "path": "docs/_static/release_evidence/history/ls003-independent-review.md",
+        "sha256": "bccba64896f49c1b92c13517f63adc3932237482ec876a2cd7b36a4e0d985431",
+        "status": "historical review, copied byte-for-byte; not newly executed in LS005"
+      },
+      "stage": "LS003",
+      "verification": "228/228 scalar grid, 349 geometry tests, 1003 passed / 2 known failures / 3 optional skips in reviewer environment"
+    },
+    {
+      "commit": "9de5d17b15d0d77e4320a6961e57463f51d0dc22",
+      "decision": "ACCEPTED as authoritative production consolidation baseline",
+      "evidence_status": "Historical review",
+      "report": {
+        "path": "docs/_static/release_evidence/history/ls004-independent-review.md",
+        "sha256": "a4da091e5e7099877158e971799b9c5a7d03237941a925c809df0901660a5883",
+        "status": "historical review, copied byte-for-byte; not newly executed in LS005"
+      },
+      "stage": "LS004",
+      "verification": "1008 passed / 2 known release failures / 3 optional skips; exact union of parent outcomes; native binary identity; 228/228 grid"
+    }
+  ],
+  "active_manifest": {
+    "evidence_status": "newly generated in LS005 using the unchanged repository generator; no copied historical results",
+    "path": "docs/_static/release_evidence.json",
+    "sha256": "c718b6fc12e2e6feb3fe7826375de486bc2d461876873b41283edc5224a4d7c5"
+  },
+  "corrective_commit": "The enclosing Git commit directly descends from implementation_revision; its identity is not embedded to avoid self-reference.",
+  "fresh_LS005_checks": {
+    "complete_repository_suite": {
+      "command": "/tmp/robustcov-ls005-venv/bin/python -m pytest /tmp/robustcov-ls005/tests -q --basetemp=/tmp/robustcov-ls005-full --junitxml=outputs/ls005/full-suite.xml",
+      "deprecation_warnings": 6,
+      "duration_seconds": 22.96,
+      "error": 0,
+      "exit_code": 0,
+      "failure": 0,
+      "passed": 1010,
+      "skipped": 3
+    },
+    "evidence_generation": {
+      "command": "/tmp/robustcov-ls005-venv/bin/python scripts/generate_release_evidence.py --source-revision 9de5d17b15d0d77e4320a6961e57463f51d0dc22 --benchmark-dir docs/_static/release_evidence/ls005/benchmarks --example-dir docs/_static/release_evidence/ls005/examples",
+      "exit_code": 0,
+      "fresh_artifacts": 8,
+      "statistical_validation_passed": true
+    },
+    "previously_failing_tests": {
+      "command": "/tmp/robustcov-ls005-venv/bin/python -m pytest /tmp/robustcov-ls005/tests/test_release_readiness.py::test_release_check_source_mode /tmp/robustcov-ls005/tests/test_release_readiness.py::test_release_check_runs_without_site_packages -q --basetemp=/tmp/robustcov-ls005-targeted --junitxml=outputs/ls005/targeted.xml",
+      "exit_code": 0,
+      "passed": 2
+    },
+    "release_check": {
+      "command": "/tmp/robustcov-ls005-venv/bin/python scripts/release_check.py",
+      "exit_code": 0
+    },
+    "release_check_without_site_packages": {
+      "command": "/tmp/robustcov-ls005-venv/bin/python -S scripts/release_check.py",
+      "exit_code": 0
+    }
+  },
+  "historical_manifest": {
+    "generated_at_utc": "2026-11-20T19:36:58.469267+00:00",
+    "path": "docs/_static/release_evidence/history/release_evidence-2026-11-20.json",
+    "preservation": "Exact original manifest bytes and all nine original artifact bytes preserved. Historical source digest is not asserted to match current source.",
+    "sha256": "43b65bb962da3984b55594545fe1f25a62064eb234dc8fc428acddbe7a7667ed",
+    "source_revision": "906c1cf541592817185d3d99f6ce9421fea4894d",
+    "source_tree_sha256": "94c7992902ab9ec28725d149520a3aa02efd5b42a4843a346c567ca3201a112e"
+  },
+  "implementation_revision": "9de5d17b15d0d77e4320a6961e57463f51d0dc22",
+  "implementation_source_tree_sha256": "d6e18a4d189a630366de62642e1a220437e3ae15b5307f34841fa950af4d4b7b",
+  "limitations": [
+    "Only Linux x86_64 / CPython 3.14 verified in LS005; CI matrix and minimum-dependency checks are not newly claimed.",
+    "No SHAP/LIME/Torch integration result claimed.",
+    "Historical LS001 speedup and the separately reported 87/90 geometry/book fixture campaigns are not freshly re-executed evidence.",
+    "No public release, publication or push performed; the separate --release-candidate external snapshot gate is outside these ordinary source checks."
+  ],
+  "optional_integration_skips": [
+    {
+      "reason": "SHAP not installed",
+      "test": "tests.test_explain_integrations::test_shap_adapter_uses_robust_covariance_for_linear_explanations"
+    },
+    {
+      "reason": "LIME not installed",
+      "test": "tests.test_explain_integrations::test_lime_adapter_generates_a_local_explanation"
+    },
+    {
+      "reason": "Torch not installed; Torch/GPyTorch path not exercised",
+      "test": "tests.test_kernel_metrics::test_gpytorch_kernel_adapter_forward"
+    }
+  ],
+  "preservation_checks": {
+    "all_historical_artifacts_preserved": true,
+    "all_preexisting_tracked_files_except_changelog_release_instructions_active_manifest_identical_to_baseline": true,
+    "historical_changelog_entries_preserved": true,
+    "rebuilt_native_identical_to_LS004": true,
+    "release_check_and_generator_unchanged": true,
+    "runtime_source_digest_unchanged": true
+  },
+  "recorded_at_utc": "2026-12-04T18:37:57.597334+00:00",
+  "schema_version": 1,
+  "scope": "LS005 metadata/documentation and newly generated release snapshots; no numerical implementation, API, version or search-contract changes",
+  "test_environment": {
+    "MPLCONFIGDIR": "/tmp/robustcov-ls005-mpl",
+    "PYTHONPATH": "/tmp/robustcov-ls005",
+    "matplotlib": "3.11.2",
+    "numpy": "2.5.5",
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+    "pytest": "9.2.0",
+    "python": "3.14.4",
+    "scikit_learn": "1.9.1",
+    "scipy": "1.18.1",
+    "thread_environment": {
+      "MKL_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "2",
+      "OPENBLAS_NUM_THREADS": "1"
+    }
+  },
+  "verification_artifacts": {
+    "docs/_static/release_evidence/ls005/verification/environment.txt": {
+      "bytes": 514,
+      "sha256": "33ba82829a6bb87c666de5c674f597e826dea59e9faaf57d0780751645eaa84f"
+    },
+    "docs/_static/release_evidence/ls005/verification/full-suite.txt": {
+      "bytes": 4181,
+      "sha256": "defb0bf02f064e0302e45d374cf5297df0ab70e07b0d40a63064c3fa87d3f944"
+    },
+    "docs/_static/release_evidence/ls005/verification/full-suite.xml": {
+      "bytes": 127098,
+      "sha256": "382049b6346fd7fd9c4835ea58ef4bc5dddffac2b1ac320c003672f9aaec82ad"
+    },
+    "docs/_static/release_evidence/ls005/verification/generation.txt": {
+      "bytes": 1574,
+      "sha256": "8b407c91c9dd5ec5e9f16b254ff04f9fbc82b6d1220068530cad93377de447cb"
+    },
+    "docs/_static/release_evidence/ls005/verification/native-identity.json": {
+      "bytes": 293,
+      "sha256": "4b5af0c09f4b1bfc8b6046ad4b0a032760c5cbfb95233039a8ee1bc669bd5024"
+    },
+    "docs/_static/release_evidence/ls005/verification/outcome-comparison.json": {
+      "bytes": 527,
+      "sha256": "28cf2b08d768991726281b7f0282bc2f74573036dfe20ccb4457710a0a7b7ff8"
+    },
+    "docs/_static/release_evidence/ls005/verification/release-check-no-site.txt": {
+      "bytes": 3352,
+      "sha256": "119bbb8f8474e8e9ad6ed4f419b4bf9ebb1f13b26c3ff283ab06a6d6717e5e84"
+    },
+    "docs/_static/release_evidence/ls005/verification/release-check.txt": {
+      "bytes": 3352,
+      "sha256": "119bbb8f8474e8e9ad6ed4f419b4bf9ebb1f13b26c3ff283ab06a6d6717e5e84"
+    },
+    "docs/_static/release_evidence/ls005/verification/targeted-tests.txt": {
+      "bytes": 98,
+      "sha256": "d2e19278f2acef7cfe468afa87fbba8925315ff38a8d23649526ec4f7bbe6521"
+    },
+    "docs/_static/release_evidence/ls005/verification/targeted-tests.xml": {
+      "bytes": 486,
+      "sha256": "36bfc64a9cb16bc72836e3cfcd0894bf8517edbc0e7a585044d4feb514244bf4"
+    }
+  }
+}

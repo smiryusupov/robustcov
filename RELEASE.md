@@ -39,8 +39,15 @@ editing the manuscript or copying quantitative claims:
 
 ```bash
 SOURCE_REVISION="$(git rev-parse HEAD)"
+SNAPSHOT=next-candidate  # choose a new directory for each evidence run
+mkdir -p docs/_static/release_evidence/history
+# Archive the active manifest under a unique name before replacing it.
+cp docs/_static/release_evidence.json \
+  "docs/_static/release_evidence/history/${SNAPSHOT}-previous.json"
 python scripts/generate_release_evidence.py \
-  --source-revision "$SOURCE_REVISION"
+  --source-revision "$SOURCE_REVISION" \
+  --benchmark-dir "docs/_static/release_evidence/${SNAPSHOT}/benchmarks" \
+  --example-dir "docs/_static/release_evidence/${SNAPSHOT}/examples"
 python scripts/generate_release_evidence.py --check
 ```
 
@@ -49,7 +56,21 @@ statistical validation, and contaminated-Iris explanation evidence.  It writes
 a source-tree digest, environment, commands, key results, and artifact hashes
 to `docs/_static/release_evidence.json`.  Review the generated diffs before
 committing them; timing values are local engineering evidence, not portable
-constants.
+constants. Use a new snapshot directory and archive name; do not overwrite
+previous manifests or artifacts. Archived manifests retain their original source
+revision, digest, environment and results. The active manifest describes only
+freshly generated artifacts for the current numerical source digest.
+
+LS005 uses the accepted implementation commit
+`9de5d17b15d0d77e4320a6961e57463f51d0dc22` and the `ls005` snapshot directory.
+Its metadata-only correction leaves the numerical source digest unchanged.
+The original manifest is archived byte-for-byte as
+`docs/_static/release_evidence/history/release_evidence-2026-11-20.json`;
+`docs/_static/release_evidence/ls005/verification.json` records acceptance
+provenance and newly executed checks. The quick release snapshot is separate
+from the registered LS001 performance campaign and does not revalidate its
+historical 1.292× result. Optional explanation integrations absent from the
+verification environment must remain recorded as unavailable, not passing.
 
 Regenerate, review, and publish the case studies one at a time. Publishing a
 snapshot changes tracked documentation files, so commit FD002 before publishing
