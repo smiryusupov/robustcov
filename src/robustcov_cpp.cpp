@@ -493,7 +493,54 @@ static std::vector<double> mcd_exact_distances(const Mat& X,
     return d;
 }
 
-static MCDCandidate run_c_steps(const Mat& X,
+// Tiled exact solve for large search workloads. The feature-major input is
+// constructed once per fit and shared read-only by all candidate threads.
+// A candidate owns its scratch, reused across C-steps. Within each observation
+// the same forward-substitution and squared-norm arithmetic is performed in
+// the same order as mcd_exact_distances. No search policy is changed.
+#if defined(__GNUC__) && __GNUC__ >= 11 && !defined(__clang__) && defined(__x86_64__) && !defined(_WIN32)
+__attribute__((target_clones("arch=x86-64-v4","arch=x86-64-v3","default")))
+#endif
+static std::vector<double> mcd_exact_distances_tiled(const Mat& Xt,
+                    const std::vector<double>& loc,const Mat& cov,
+                    std::vector<double>& scratch) {
+    Mat L;
+    if(!cholesky_lower(cov,L)) throw std::runtime_error("singular exact C-step");
+    const int n=Xt.p,p=Xt.n;
+    constexpr int tile=128;
+    scratch.resize(static_cast<size_t>(tile)*p);
+    std::vector<double> d(n,0.0);
+    for(int start=0;start<n;) {
+        const int count=std::min(tile,n-start);
+        for(int j=0;j<p;++j) {
+            double* a=scratch.data()+static_cast<size_t>(j)*tile;
+            const double* x=Xt.a.data()+static_cast<size_t>(j)*n+start;
+            const double center=loc[j];
+#ifdef _OPENMP
+#pragma omp simd
+#endif
+            for(int i=0;i<count;++i) a[i]=x[i]-center;
+            for(int k=0;k<j;++k) {
+                const double b=L(j,k);
+                const double* v=scratch.data()+static_cast<size_t>(k)*tile;
+#ifdef _OPENMP
+#pragma omp simd
+#endif
+                for(int i=0;i<count;++i) a[i]-=b*v[i];
+            }
+            const double inv=1.0/L(j,j);
+            double* dst=d.data()+start;
+#ifdef _OPENMP
+#pragma omp simd
+#endif
+            for(int i=0;i<count;++i) {a[i]*=inv; dst[i]+=a[i]*a[i];}
+        }
+        start+=count;
+    }
+    return d;
+}
+
+static MCDCandidate run_c_steps(const Mat& X, const Mat& Xt,
                                 std::vector<int> idx,
                                 int h,
                                 int max_steps,
@@ -517,10 +564,11 @@ static MCDCandidate run_c_steps(const Mat& X,
 
     int step = 0;
     bool converged = false;
+    std::vector<double> distance_scratch;
     for (; step < max_steps; ++step) {
         std::vector<double> dist;
         try {
-            if(exact) dist=mcd_exact_distances(X,loc,cov);
+            if(exact) dist=Xt.n ? mcd_exact_distances_tiled(Xt,loc,cov,distance_scratch) : mcd_exact_distances(X,loc,cov);
             else dist=mahalanobis2(X,loc,inverse_spd(cov));
         } catch (...) { break; }
         std::vector<int> next_idx = smallest_indices(dist, h);
@@ -655,7 +703,7 @@ static void retain_mcd_candidate(
 }
 
 static std::vector<MCDCandidate> initialize_mcd_candidates(
-    const Mat& X,
+    const Mat& X, const Mat& Xt,
     int h,
     int n_init,
     int n_best,
@@ -671,7 +719,7 @@ static std::vector<MCDCandidate> initialize_mcd_candidates(
     try {
         retain_mcd_candidate(
             pool,
-            run_c_steps(X, deterministic_median_start(X, h), h, initial_c_steps, tol, exact ? 0.0 : 1e-7, exact),
+            run_c_steps(X, Xt, deterministic_median_start(X, h), h, initial_c_steps, tol, exact ? 0.0 : 1e-7, exact),
             h,
             n_best
         );
@@ -714,7 +762,7 @@ static std::vector<MCDCandidate> initialize_mcd_candidates(
     for (int init = 0; init < total_starts; ++init) {
         try {
             MCDCandidate candidate = run_c_steps(
-                X,
+                X, Xt,
                 random_starts[static_cast<size_t>(init)],
                 h,
                 initial_c_steps,
@@ -747,7 +795,7 @@ static std::vector<MCDCandidate> initialize_mcd_candidates(
 }
 
 static MCDCandidate polish_mcd_candidates(
-    const Mat& X,
+    const Mat& X, const Mat& Xt,
     const std::vector<MCDCandidate>& pool,
     int h,
     int max_iter,
@@ -762,7 +810,7 @@ static MCDCandidate polish_mcd_candidates(
     for (int candidate_index = 0; candidate_index < static_cast<int>(pool.size()); ++candidate_index) {
         try {
             polished_pool[static_cast<size_t>(candidate_index)] = run_c_steps(
-                X,
+                X, Xt,
                 pool[static_cast<size_t>(candidate_index)].idx,
                 h,
                 max_iter,
@@ -901,8 +949,16 @@ static py::dict fit_fast_mcd_cpp(py::array_t<double, py::array::c_style | py::ar
         reweight_cutoff,
         reweight_consistency_factor, ceil_h
     );
+    // Keep the original small-workload route: copying the full input is
+    // not justified there. The threshold is computational, not statistical.
+    Mat Xt;
+    if (exact && X.n >= 2048 && X.p >= 16) {
+        Xt = Mat(X.p, X.n);
+        for (int j=0; j<X.p; ++j)
+            for (int i=0; i<X.n; ++i) Xt(j,i)=X(i,j);
+    }
     std::vector<MCDCandidate> initial_candidates = initialize_mcd_candidates(
-        X,
+        X, Xt,
         parameters.h,
         n_init,
         parameters.n_best,
@@ -911,7 +967,7 @@ static py::dict fit_fast_mcd_cpp(py::array_t<double, py::array::c_style | py::ar
         seed, exact, full_starts, extra_full_starts
     );
     MCDCandidate best = polish_mcd_candidates(
-        X,
+        X, Xt,
         initial_candidates,
         parameters.h,
         max_iter,
