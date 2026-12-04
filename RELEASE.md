@@ -72,6 +72,15 @@ from the registered LS001 performance campaign and does not revalidate its
 historical 1.292× result. Optional explanation integrations absent from the
 verification environment must remain recorded as unavailable, not passing.
 
+LS006 pins its native portability and documentation implementation to
+`a328727039cfced2ee37ad0ca911ffaeb3f36216` before generating the `ls006`
+snapshot. The LS005 manifest is archived exactly as
+`docs/_static/release_evidence/history/release_evidence-ls005.json`; all LS005
+artifacts and verification records remain unchanged. The LS006 verification
+record distinguishes Linux OpenMP/SIMD, threading-only and serial builds from
+genuine MSVC verification, which remains pending Windows CI. No registered
+FastMCD performance campaign is repeated.
+
 Regenerate, review, and publish the case studies one at a time. Publishing a
 snapshot changes tracked documentation files, so commit FD002 before publishing
 FD004; the publisher intentionally refuses to create reviewed evidence from a

@@ -1,0 +1,40 @@
+WARNING: The directory '/home/shohruh/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+Processing /tmp/robustcov-ls006
+  Preparing metadata (pyproject.toml): started
+  Running command Preparing metadata (pyproject.toml)
+  *** scikit-build-core 1.1.2 using CMake 4.2.3 (metadata_wheel)
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: robustcov
+  Building wheel for robustcov (pyproject.toml): started
+  Running command Building wheel for robustcov (pyproject.toml)
+  *** scikit-build-core 1.1.2 using CMake 4.2.3 (wheel)
+  *** Configuring CMake...
+  loading initial cache file /tmp/robustcov-ls006-build-on/CMakeInit.txt
+  -- The CXX compiler identification is GNU 15.2.0
+  -- Detecting CXX compiler ABI info
+  -- Detecting CXX compiler ABI info - done
+  -- Check for working CXX compiler: /usr/bin/x86_64-linux-gnu-g++ - skipped
+  -- Detecting CXX compile features
+  -- Detecting CXX compile features - done
+  -- Found Python: /tmp/robustcov-ls006-venv/bin/python (found suitable version "3.14.4", minimum required is "3.9") found components: Interpreter Development.Module Development.Embed
+  -- Performing Test HAS_FLTO_AUTO
+  -- Performing Test HAS_FLTO_AUTO - Success
+  -- Found pybind11: /tmp/robustcov-ls006-venv/lib/python3.14/site-packages/pybind11/include (found version "3.1.0")
+  -- Found OpenMP_CXX: -fopenmp (found version "4.5")
+  -- Found OpenMP: TRUE (found version "4.5")
+  -- Configuring done (0.6s)
+  -- Generating done (0.0s)
+  -- Build files have been written to: /tmp/robustcov-ls006-build-on
+  *** Building project with Ninja...
+  [1/2] Building CXX object CMakeFiles/_robustcov_cpp.dir/src/robustcov_cpp.cpp.o
+  [2/2] Linking CXX shared module _robustcov_cpp.cpython-314-x86_64-linux-gnu.so
+  make: jobserver mkfifo: /tmp/GMfifo152: File exists
+  *** Installing project into wheel...
+  -- Install configuration: "Release"
+  -- Installing: /tmp/tmp95fmc87_/wheel/platlib/robustcov/_robustcov_cpp.cpython-314-x86_64-linux-gnu.so
+  *** Making wheel...
+  *** Created robustcov-0.3.0rc1-cp314-cp314-linux_x86_64.whl
+  Building wheel for robustcov (pyproject.toml): finished with status 'done'
+  Created wheel for robustcov: filename=robustcov-0.3.0rc1-cp314-cp314-linux_x86_64.whl size=405138 sha256=6621253553a3d223ba964256a71ca3a1e109f23c542d21afb3399b8fe777871c
+  Stored in directory: /tmp/pip-ephem-wheel-cache-99cvgl59/wheels/40/32/02/3f4de2c7cd9947e120466c9de4e55ad5c5d8bd4aa68296cee6
+Successfully built robustcov

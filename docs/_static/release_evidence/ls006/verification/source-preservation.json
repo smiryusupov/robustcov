@@ -1,0 +1,7 @@
+{
+  "six_SIMD_directives_guarded": true,
+  "Cplusplus_source_identical_after_removing_include_and_restoring_six_guards": true,
+  "StudentTMaximumLikelihood_AST_identical_excluding_docstrings": true,
+  "SPD_source_byte_identical": true,
+  "package_metadata_and_version_identical": true
+}

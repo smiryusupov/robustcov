@@ -1,0 +1,192 @@
+{
+  "artifacts": {
+    "docs/_static/release_evidence/ls005/benchmarks/small_sample.csv": {
+      "bytes": 18651,
+      "sha256": "127204970a900ffe8857946760fb788f405ab7a6f1f16f020f8dc68d2e740ec7"
+    },
+    "docs/_static/release_evidence/ls005/benchmarks/small_sample_rank.png": {
+      "bytes": 98829,
+      "sha256": "2da7d0c5082e4c24408adf5673b9d6f4c06b66532aeff015e45f7b1606d41c26"
+    },
+    "docs/_static/release_evidence/ls005/benchmarks/small_sample_summary.csv": {
+      "bytes": 1371,
+      "sha256": "8ebfdab16795b72705dd36d96263f1821661cf27c157debc6a7a2da3ee837597"
+    },
+    "docs/_static/release_evidence/ls005/benchmarks/speed.csv": {
+      "bytes": 9379,
+      "sha256": "0d7974e467a2be0030fb846f6df2c0b7f4fefaa45ce4339f5687669599e621c5"
+    },
+    "docs/_static/release_evidence/ls005/benchmarks/speed.png": {
+      "bytes": 387524,
+      "sha256": "5c6ba9f645caf8847cfdbb672684142dfa129b2e3e242eb056e787030c39ffb5"
+    },
+    "docs/_static/release_evidence/ls005/benchmarks/statistical_validation.json": {
+      "bytes": 2913,
+      "sha256": "07f21392392726b969fb50a1103dfee3a7ef8887c803dbd3fc8d1264c86b4c1d"
+    },
+    "docs/_static/release_evidence/ls005/examples/robust_explanations_iris.json": {
+      "bytes": 333,
+      "sha256": "84d5f0ffea2278b4d0bcd30bc34fa86cf7e6757d0d6fa89b560ad0da6b7502b8"
+    },
+    "docs/_static/release_evidence/ls005/examples/robust_explanations_iris_output.txt": {
+      "bytes": 144,
+      "sha256": "8e7a6f17d921f2c6a55a442310e2fc7985c4a5d8f3da4e4fb2fd182161ef56d1"
+    }
+  },
+  "commands": [
+    "/tmp/robustcov-ls005-venv/bin/python benchmarks/small_sample_heavy_tail.py --profile quick --repeat 2 --csv docs/_static/release_evidence/ls005/benchmarks/small_sample.csv",
+    "/tmp/robustcov-ls005-venv/bin/python benchmarks/benchmark_summary.py --input docs/_static/release_evidence/ls005/benchmarks/small_sample.csv --csv docs/_static/release_evidence/ls005/benchmarks/small_sample_summary.csv",
+    "/tmp/robustcov-ls005-venv/bin/python examples/plot_benchmark_summary.py --input docs/_static/release_evidence/ls005/benchmarks/small_sample_summary.csv --metric mean_rank --output docs/_static/release_evidence/ls005/benchmarks/small_sample_rank.png",
+    "/tmp/robustcov-ls005-venv/bin/python benchmarks/speed_estimators.py --profile quick --repeat 2 --csv docs/_static/release_evidence/ls005/benchmarks/speed.csv",
+    "/tmp/robustcov-ls005-venv/bin/python examples/plot_speed_comparison.py --input docs/_static/release_evidence/ls005/benchmarks/speed.csv --output docs/_static/release_evidence/ls005/benchmarks/speed.png",
+    "/tmp/robustcov-ls005-venv/bin/python benchmarks/statistical_validation.py --json-output docs/_static/release_evidence/ls005/benchmarks/statistical_validation.json",
+    "/tmp/robustcov-ls005-venv/bin/python examples/robust_explanations_iris.py --json-output docs/_static/release_evidence/ls005/examples/robust_explanations_iris.json --plot-output docs/_static/release_evidence/ls005/examples/robust_explanations_iris.png"
+  ],
+  "environment": {
+    "lime": null,
+    "machine": "x86_64",
+    "matplotlib": "3.11.2",
+    "numpy": "2.5.5",
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+    "python": "3.14.4",
+    "python_compiler": "GCC 15.2.0",
+    "python_implementation": "CPython",
+    "scikit_learn": "1.9.1",
+    "scipy": "1.18.1",
+    "shap": null
+  },
+  "generated_at_utc": "2026-12-04T18:35:46.025300+00:00",
+  "key_results": {
+    "classical_contamination_speed": {
+      "fastmcd_seconds": 0.016803,
+      "local_speed_ratio": 8.840266619056122,
+      "sklearn_mincovdet_seconds": 0.148543
+    },
+    "robust_explanations_iris": {
+      "contaminated_rows": 12,
+      "contaminated_rows_retained": 0,
+      "dataset": "sklearn Iris classes 0 and 1",
+      "lime": {
+        "available": false
+      },
+      "model": "standardized logistic regression",
+      "n_features": 4,
+      "n_training_rows": 75,
+      "robust_support_size": 62,
+      "schema_version": 1,
+      "shap": {
+        "available": false
+      }
+    },
+    "small_sample": {
+      "auto_robust_scatter": {
+        "appearances": "8",
+        "eligible": "8",
+        "failures": "0",
+        "mean_error": "0.6659",
+        "mean_rank": "1.8750",
+        "median_error": "0.5907",
+        "median_seconds": "0.029683",
+        "method": "robustcov RobustScatterSelector",
+        "not_applicable": "0",
+        "success_rate": "1.0000",
+        "successes": "8",
+        "win_rate": "0.7500"
+      },
+      "fastmcd": {
+        "appearances": "4",
+        "eligible": "4",
+        "failures": "0",
+        "mean_error": "0.9541",
+        "mean_rank": "8.0000",
+        "median_error": "0.8694",
+        "median_seconds": "0.008724",
+        "method": "robustcov FastMCD",
+        "not_applicable": "4",
+        "success_rate": "1.0000",
+        "successes": "4",
+        "win_rate": "0.0000"
+      },
+      "regularized_cauchy": {
+        "appearances": "8",
+        "eligible": "8",
+        "failures": "0",
+        "mean_error": "0.6808",
+        "mean_rank": "2.1250",
+        "median_error": "0.5950",
+        "median_seconds": "0.003869",
+        "method": "robustcov RegularizedCauchy",
+        "not_applicable": "0",
+        "success_rate": "1.0000",
+        "successes": "8",
+        "win_rate": "0.2500"
+      },
+      "sklearn_mincovdet": {
+        "appearances": "4",
+        "eligible": "4",
+        "failures": "0",
+        "mean_error": "1.1903",
+        "mean_rank": "7.7500",
+        "median_error": "0.8233",
+        "median_seconds": "0.011379",
+        "method": "sklearn MinCovDet",
+        "not_applicable": "4",
+        "success_rate": "1.0000",
+        "successes": "4",
+        "win_rate": "0.2500"
+      }
+    },
+    "statistical_validation": {
+      "contamination_curve": [
+        {
+          "contamination": 0.0,
+          "empirical_covariance_relative_error": 0.10694677479722653,
+          "fastmcd_covariance_relative_error": 0.11945367619478536,
+          "fastmcd_support_size": 233,
+          "passed": true
+        },
+        {
+          "contamination": 0.1,
+          "empirical_covariance_relative_error": 9.900877781799423,
+          "fastmcd_covariance_relative_error": 0.13867933280734498,
+          "fastmcd_support_size": 211,
+          "passed": true
+        },
+        {
+          "contamination": 0.2,
+          "empirical_covariance_relative_error": 17.648109898604428,
+          "fastmcd_covariance_relative_error": 0.12633483942063545,
+          "fastmcd_support_size": 189,
+          "passed": true
+        },
+        {
+          "contamination": 0.3,
+          "empirical_covariance_relative_error": 23.343028744671436,
+          "fastmcd_covariance_relative_error": 0.13224641287300717,
+          "fastmcd_support_size": 165,
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "sklearn_reference": {
+        "available": true,
+        "covariance_relative_error": 0.013366523452247226,
+        "distance_correlation": 0.9999999999999999,
+        "location_relative_error": 0.0,
+        "passed": true
+      }
+    }
+  },
+  "profile": {
+    "small_sample": "quick, repeat=2",
+    "speed": "quick, repeat=2",
+    "thread_environment": {
+      "MKL_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "2",
+      "OPENBLAS_NUM_THREADS": "1"
+    }
+  },
+  "schema_version": 1,
+  "source_revision": "9de5d17b15d0d77e4320a6961e57463f51d0dc22",
+  "source_tree_sha256": "d6e18a4d189a630366de62642e1a220437e3ae15b5307f34841fa950af4d4b7b"
+}

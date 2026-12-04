@@ -1,0 +1,28 @@
+{
+  "LS005_common_test_outcomes_unchanged": true,
+  "new_tests": {
+    "tests.test_native_kernels::test_openmp_threading_and_simd_capabilities_compile_independently[threading]": "passed",
+    "tests.test_native_kernels::test_openmp_threading_and_simd_capabilities_compile_independently[serial]": "passed"
+  },
+  "all_three_LS006_native_configurations_have_identical_test_outcomes": true,
+  "counts": {
+    "on": {
+      "passed": 1012,
+      "failure": 0,
+      "error": 0,
+      "skipped": 3
+    },
+    "off": {
+      "passed": 1012,
+      "failure": 0,
+      "error": 0,
+      "skipped": 3
+    },
+    "threading-only": {
+      "passed": 1012,
+      "failure": 0,
+      "error": 0,
+      "skipped": 3
+    }
+  }
+}

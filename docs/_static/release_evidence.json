@@ -1,46 +1,46 @@
 {
   "artifacts": {
-    "docs/_static/release_evidence/ls005/benchmarks/small_sample.csv": {
+    "docs/_static/release_evidence/ls006/benchmarks/small_sample.csv": {
       "bytes": 18651,
-      "sha256": "127204970a900ffe8857946760fb788f405ab7a6f1f16f020f8dc68d2e740ec7"
+      "sha256": "463c30e9bb26530a394094a8306d4b643b8c5fd88f272bd471f112f75bf6eecf"
     },
-    "docs/_static/release_evidence/ls005/benchmarks/small_sample_rank.png": {
+    "docs/_static/release_evidence/ls006/benchmarks/small_sample_rank.png": {
       "bytes": 98829,
       "sha256": "2da7d0c5082e4c24408adf5673b9d6f4c06b66532aeff015e45f7b1606d41c26"
     },
-    "docs/_static/release_evidence/ls005/benchmarks/small_sample_summary.csv": {
+    "docs/_static/release_evidence/ls006/benchmarks/small_sample_summary.csv": {
       "bytes": 1371,
-      "sha256": "8ebfdab16795b72705dd36d96263f1821661cf27c157debc6a7a2da3ee837597"
+      "sha256": "4412486c24b8f3563417ed3bddd2385fe38949d8791e1767443154e583de0bfa"
     },
-    "docs/_static/release_evidence/ls005/benchmarks/speed.csv": {
+    "docs/_static/release_evidence/ls006/benchmarks/speed.csv": {
       "bytes": 9379,
-      "sha256": "0d7974e467a2be0030fb846f6df2c0b7f4fefaa45ce4339f5687669599e621c5"
+      "sha256": "7b91ca952713a1a107945db051d69040c5916ac7037126421ca7b26467245679"
     },
-    "docs/_static/release_evidence/ls005/benchmarks/speed.png": {
-      "bytes": 387524,
-      "sha256": "5c6ba9f645caf8847cfdbb672684142dfa129b2e3e242eb056e787030c39ffb5"
+    "docs/_static/release_evidence/ls006/benchmarks/speed.png": {
+      "bytes": 389221,
+      "sha256": "0069650a19aff5f5637c37298b9d587fbd5ce32d32832441fb9c42ae45fb9bb4"
     },
-    "docs/_static/release_evidence/ls005/benchmarks/statistical_validation.json": {
+    "docs/_static/release_evidence/ls006/benchmarks/statistical_validation.json": {
       "bytes": 2913,
       "sha256": "07f21392392726b969fb50a1103dfee3a7ef8887c803dbd3fc8d1264c86b4c1d"
     },
-    "docs/_static/release_evidence/ls005/examples/robust_explanations_iris.json": {
+    "docs/_static/release_evidence/ls006/examples/robust_explanations_iris.json": {
       "bytes": 333,
       "sha256": "84d5f0ffea2278b4d0bcd30bc34fa86cf7e6757d0d6fa89b560ad0da6b7502b8"
     },
-    "docs/_static/release_evidence/ls005/examples/robust_explanations_iris_output.txt": {
+    "docs/_static/release_evidence/ls006/examples/robust_explanations_iris_output.txt": {
       "bytes": 144,
       "sha256": "8e7a6f17d921f2c6a55a442310e2fc7985c4a5d8f3da4e4fb2fd182161ef56d1"
     }
   },
   "commands": [
-    "/tmp/robustcov-ls005-venv/bin/python benchmarks/small_sample_heavy_tail.py --profile quick --repeat 2 --csv docs/_static/release_evidence/ls005/benchmarks/small_sample.csv",
-    "/tmp/robustcov-ls005-venv/bin/python benchmarks/benchmark_summary.py --input docs/_static/release_evidence/ls005/benchmarks/small_sample.csv --csv docs/_static/release_evidence/ls005/benchmarks/small_sample_summary.csv",
-    "/tmp/robustcov-ls005-venv/bin/python examples/plot_benchmark_summary.py --input docs/_static/release_evidence/ls005/benchmarks/small_sample_summary.csv --metric mean_rank --output docs/_static/release_evidence/ls005/benchmarks/small_sample_rank.png",
-    "/tmp/robustcov-ls005-venv/bin/python benchmarks/speed_estimators.py --profile quick --repeat 2 --csv docs/_static/release_evidence/ls005/benchmarks/speed.csv",
-    "/tmp/robustcov-ls005-venv/bin/python examples/plot_speed_comparison.py --input docs/_static/release_evidence/ls005/benchmarks/speed.csv --output docs/_static/release_evidence/ls005/benchmarks/speed.png",
-    "/tmp/robustcov-ls005-venv/bin/python benchmarks/statistical_validation.py --json-output docs/_static/release_evidence/ls005/benchmarks/statistical_validation.json",
-    "/tmp/robustcov-ls005-venv/bin/python examples/robust_explanations_iris.py --json-output docs/_static/release_evidence/ls005/examples/robust_explanations_iris.json --plot-output docs/_static/release_evidence/ls005/examples/robust_explanations_iris.png"
+    "/tmp/robustcov-ls006-venv/bin/python benchmarks/small_sample_heavy_tail.py --profile quick --repeat 2 --csv docs/_static/release_evidence/ls006/benchmarks/small_sample.csv",
+    "/tmp/robustcov-ls006-venv/bin/python benchmarks/benchmark_summary.py --input docs/_static/release_evidence/ls006/benchmarks/small_sample.csv --csv docs/_static/release_evidence/ls006/benchmarks/small_sample_summary.csv",
+    "/tmp/robustcov-ls006-venv/bin/python examples/plot_benchmark_summary.py --input docs/_static/release_evidence/ls006/benchmarks/small_sample_summary.csv --metric mean_rank --output docs/_static/release_evidence/ls006/benchmarks/small_sample_rank.png",
+    "/tmp/robustcov-ls006-venv/bin/python benchmarks/speed_estimators.py --profile quick --repeat 2 --csv docs/_static/release_evidence/ls006/benchmarks/speed.csv",
+    "/tmp/robustcov-ls006-venv/bin/python examples/plot_speed_comparison.py --input docs/_static/release_evidence/ls006/benchmarks/speed.csv --output docs/_static/release_evidence/ls006/benchmarks/speed.png",
+    "/tmp/robustcov-ls006-venv/bin/python benchmarks/statistical_validation.py --json-output docs/_static/release_evidence/ls006/benchmarks/statistical_validation.json",
+    "/tmp/robustcov-ls006-venv/bin/python examples/robust_explanations_iris.py --json-output docs/_static/release_evidence/ls006/examples/robust_explanations_iris.json --plot-output docs/_static/release_evidence/ls006/examples/robust_explanations_iris.png"
   ],
   "environment": {
     "lime": null,
@@ -55,12 +55,12 @@
     "scipy": "1.18.1",
     "shap": null
   },
-  "generated_at_utc": "2026-12-04T18:35:46.025300+00:00",
+  "generated_at_utc": "2026-12-04T20:32:00.317700+00:00",
   "key_results": {
     "classical_contamination_speed": {
-      "fastmcd_seconds": 0.016803,
-      "local_speed_ratio": 8.840266619056122,
-      "sklearn_mincovdet_seconds": 0.148543
+      "fastmcd_seconds": 0.032583,
+      "local_speed_ratio": 9.797655218979221,
+      "sklearn_mincovdet_seconds": 0.319237
     },
     "robust_explanations_iris": {
       "contaminated_rows": 12,
@@ -86,7 +86,7 @@
         "mean_error": "0.6659",
         "mean_rank": "1.8750",
         "median_error": "0.5907",
-        "median_seconds": "0.029683",
+        "median_seconds": "0.062250",
         "method": "robustcov RobustScatterSelector",
         "not_applicable": "0",
         "success_rate": "1.0000",
@@ -100,7 +100,7 @@
         "mean_error": "0.9541",
         "mean_rank": "8.0000",
         "median_error": "0.8694",
-        "median_seconds": "0.008724",
+        "median_seconds": "0.018082",
         "method": "robustcov FastMCD",
         "not_applicable": "4",
         "success_rate": "1.0000",
@@ -114,7 +114,7 @@
         "mean_error": "0.6808",
         "mean_rank": "2.1250",
         "median_error": "0.5950",
-        "median_seconds": "0.003869",
+        "median_seconds": "0.008549",
         "method": "robustcov RegularizedCauchy",
         "not_applicable": "0",
         "success_rate": "1.0000",
@@ -128,7 +128,7 @@
         "mean_error": "1.1903",
         "mean_rank": "7.7500",
         "median_error": "0.8233",
-        "median_seconds": "0.011379",
+        "median_seconds": "0.024173",
         "method": "sklearn MinCovDet",
         "not_applicable": "4",
         "success_rate": "1.0000",
@@ -187,6 +187,6 @@
     }
   },
   "schema_version": 1,
-  "source_revision": "9de5d17b15d0d77e4320a6961e57463f51d0dc22",
-  "source_tree_sha256": "d6e18a4d189a630366de62642e1a220437e3ae15b5307f34841fa950af4d4b7b"
+  "source_revision": "a328727039cfced2ee37ad0ca911ffaeb3f36216",
+  "source_tree_sha256": "da200f0e7e3dd28354b0381784de01b5917d36dd7444263de19c12c46a165018"
 }

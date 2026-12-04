@@ -4,6 +4,7 @@
 
 ### Portability and documentation
 
+- Generate LS006 release evidence from the committed portability correction, archive the LS005 manifest without altering its artifacts, and record native, numerical and strict Sphinx checks separately from pending Windows CI.
 - Separate OpenMP threading from SIMD capability. Standard MSVC OpenMP 2.0 builds retain native candidate-level parallelism and use ordinary loops at SIMD sites; compilers advertising OpenMP 4.0 or newer retain SIMD. No experimental OpenMP runtime or fast-math flags are required. The accepted FastMCD loops, routing and statistical search contract are unchanged.
 - Fix literal fitted-attribute markup in the StudentTMaximumLikelihood docstring and the release-candidate title underline in the Sphinx changelog, without changing estimator behavior or historical release text.
 

@@ -1,0 +1,17 @@
+{
+  "on": {
+    "root": "/tmp/robustcov-ls006-runtime-on",
+    "native_sha256": "86667484071b07fee4151742e36c9f7ec8faa2ac6c6024b756208bb3cd3e2580",
+    "size": 348560
+  },
+  "off": {
+    "root": "/tmp/robustcov-ls006-runtime-off",
+    "native_sha256": "de23a00742b55767ad6e18d130076abd220f1a725df01237fbddc9d12cea5431",
+    "size": 344400
+  },
+  "threading-only": {
+    "root": "/tmp/robustcov-ls006-runtime-threading-only",
+    "native_sha256": "071940c051b17c95827275091a1eef22687835f3913deb64c0fa889cf88ab9b7",
+    "size": 348560
+  }
+}

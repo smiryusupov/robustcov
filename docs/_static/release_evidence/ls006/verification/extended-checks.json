@@ -1,0 +1,11 @@
+{
+  "package": "/tmp/robustcov-ls006-venv/lib/python3.14/site-packages/robustcov/__init__.py",
+  "geometry": "/tmp/robustcov-ls006-venv/lib/python3.14/site-packages/robustcov/geometry.py",
+  "grid_cases": 228,
+  "grid_max_relative_error": 9.00390872971002e-14,
+  "nondiagonal_cases": 108,
+  "nondiagonal_max_relative_error": 1.880470680006485e-13,
+  "reversal_max_relative_error": 1.446460857757237e-13,
+  "unrepresentable_rejections": 12,
+  "constant_and_endpoint_checks": 12
+}

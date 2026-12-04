@@ -1,0 +1,168 @@
+{
+  "capabilities": {
+    "on-1": {
+      "native": "/tmp/robustcov-ls006-runtime-on/robustcov/_robustcov_cpp.cpython-314-x86_64-linux-gnu.so",
+      "openmp": true,
+      "threads": 1,
+      "api": 2,
+      "sha256": "86667484071b07fee4151742e36c9f7ec8faa2ac6c6024b756208bb3cd3e2580"
+    },
+    "on-2": {
+      "native": "/tmp/robustcov-ls006-runtime-on/robustcov/_robustcov_cpp.cpython-314-x86_64-linux-gnu.so",
+      "openmp": true,
+      "threads": 2,
+      "api": 2,
+      "sha256": "86667484071b07fee4151742e36c9f7ec8faa2ac6c6024b756208bb3cd3e2580"
+    },
+    "off-1": {
+      "native": "/tmp/robustcov-ls006-runtime-off/robustcov/_robustcov_cpp.cpython-314-x86_64-linux-gnu.so",
+      "openmp": false,
+      "threads": 1,
+      "api": 2,
+      "sha256": "de23a00742b55767ad6e18d130076abd220f1a725df01237fbddc9d12cea5431"
+    },
+    "threading-only-1": {
+      "native": "/tmp/robustcov-ls006-runtime-threading-only/robustcov/_robustcov_cpp.cpython-314-x86_64-linux-gnu.so",
+      "openmp": true,
+      "threads": 1,
+      "api": 2,
+      "sha256": "071940c051b17c95827275091a1eef22687835f3913deb64c0fa889cf88ab9b7"
+    },
+    "threading-only-2": {
+      "native": "/tmp/robustcov-ls006-runtime-threading-only/robustcov/_robustcov_cpp.cpython-314-x86_64-linux-gnu.so",
+      "openmp": true,
+      "threads": 2,
+      "api": 2,
+      "sha256": "071940c051b17c95827275091a1eef22687835f3913deb64c0fa889cf88ab9b7"
+    },
+    "reference-on-1": {
+      "native": "/tmp/robustcov-ls006-reference/robustcov/_robustcov_cpp.cpython-314-x86_64-linux-gnu.so",
+      "openmp": true,
+      "threads": 1,
+      "api": 2,
+      "sha256": "86667484071b07fee4151742e36c9f7ec8faa2ac6c6024b756208bb3cd3e2580"
+    },
+    "reference-on-2": {
+      "native": "/tmp/robustcov-ls006-reference/robustcov/_robustcov_cpp.cpython-314-x86_64-linux-gnu.so",
+      "openmp": true,
+      "threads": 2,
+      "api": 2,
+      "sha256": "86667484071b07fee4151742e36c9f7ec8faa2ac6c6024b756208bb3cd3e2580"
+    },
+    "reference-off-1": {
+      "native": "/tmp/robustcov-ls006-runtime-reference-off/robustcov/_robustcov_cpp.cpython-314-x86_64-linux-gnu.so",
+      "openmp": false,
+      "threads": 1,
+      "api": 2,
+      "sha256": "de23a00742b55767ad6e18d130076abd220f1a725df01237fbddc9d12cea5431"
+    }
+  },
+  "preprocessor_capabilities": {
+    "on": [
+      "#define ROBUSTCOV_HAS_OPENMP_SIMD 1",
+      "#define _OPENMP 201511"
+    ],
+    "off": [
+      "#define ROBUSTCOV_HAS_OPENMP_SIMD 0"
+    ],
+    "threading-only": [
+      "#define ROBUSTCOV_HAS_OPENMP_SIMD 0",
+      "#define _OPENMP 201511"
+    ]
+  },
+  "workloads": 7,
+  "exact_same_configuration_LS005_comparisons": {
+    "on-1 vs reference-on-1": {
+      "fields": 147,
+      "native_binary_identical": true,
+      "all_fields_exact": true
+    },
+    "on-2 vs reference-on-2": {
+      "fields": 147,
+      "native_binary_identical": true,
+      "all_fields_exact": true
+    },
+    "off-1 vs reference-off-1": {
+      "fields": 147,
+      "native_binary_identical": true,
+      "all_fields_exact": true
+    }
+  },
+  "threading_without_SIMD_vs_supported_SIMD": {
+    "1": {
+      "fields": 147,
+      "exact_supports": true,
+      "within_tolerance": true,
+      "nonexact_fields": [
+        "80x4:raw_covariance",
+        "80x4:raw_distances",
+        "80x4:c_step_objective_value",
+        "80x4:raw_objective_value",
+        "257x8:raw_covariance",
+        "257x8:raw_distances",
+        "257x8:c_step_objective_value",
+        "257x8:raw_objective_value",
+        "2047x16:raw_covariance",
+        "2047x16:raw_distances",
+        "2047x16:c_step_objective_value",
+        "2047x16:raw_objective_value",
+        "2048x16:raw_covariance",
+        "2048x16:raw_distances",
+        "2048x16:c_step_objective_value",
+        "2048x16:raw_objective_value",
+        "2049x16:raw_covariance",
+        "2049x16:raw_distances",
+        "2049x16:c_step_objective_value",
+        "2049x16:raw_objective_value",
+        "2053x17:raw_covariance",
+        "2053x17:raw_distances",
+        "2053x17:c_step_objective_value",
+        "2053x17:raw_objective_value",
+        "2053x15:raw_covariance",
+        "2053x15:raw_distances",
+        "2053x15:c_step_objective_value",
+        "2053x15:raw_objective_value"
+      ],
+      "max_absolute_difference": 7.105427357601002e-14,
+      "max_abs_difference_over_max_1_abs_reference": 1.8744187725556715e-15
+    },
+    "2": {
+      "fields": 147,
+      "exact_supports": true,
+      "within_tolerance": true,
+      "nonexact_fields": [
+        "80x4:raw_covariance",
+        "80x4:raw_distances",
+        "80x4:c_step_objective_value",
+        "80x4:raw_objective_value",
+        "257x8:raw_covariance",
+        "257x8:raw_distances",
+        "257x8:c_step_objective_value",
+        "257x8:raw_objective_value",
+        "2047x16:raw_covariance",
+        "2047x16:raw_distances",
+        "2047x16:c_step_objective_value",
+        "2047x16:raw_objective_value",
+        "2048x16:raw_covariance",
+        "2048x16:raw_distances",
+        "2048x16:c_step_objective_value",
+        "2048x16:raw_objective_value",
+        "2049x16:raw_covariance",
+        "2049x16:raw_distances",
+        "2049x16:c_step_objective_value",
+        "2049x16:raw_objective_value",
+        "2053x17:raw_covariance",
+        "2053x17:raw_distances",
+        "2053x17:c_step_objective_value",
+        "2053x17:raw_objective_value",
+        "2053x15:raw_covariance",
+        "2053x15:raw_distances",
+        "2053x15:c_step_objective_value",
+        "2053x15:raw_objective_value"
+      ],
+      "max_absolute_difference": 7.105427357601002e-14,
+      "max_abs_difference_over_max_1_abs_reference": 1.8744187725556715e-15
+    }
+  },
+  "windows_status": "PENDING genuine MSVC 19.52 CI; clang-cl on Linux is not an MSVC environment"
+}
