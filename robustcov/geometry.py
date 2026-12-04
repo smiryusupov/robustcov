@@ -327,6 +327,46 @@ def logeuclidean_distance(A: np.ndarray, B: np.ndarray) -> float:
     return log_euclidean_distance(A, B)
 
 
+def _scaled_geodesic(A, B, t, sa, sb):
+    """Evaluate the powered congruence with endpoint scale in log weights."""
+    A0, B0 = A / sa, B / sb
+    root = spd_power(A0, 0.5)
+    C = _congruence(spd_power(A0, -0.5), B0)
+    log_vals, vecs = _log_eigenpairs(C, name="scaled congruence")
+    log_ratio = np.log(sb) - np.log(sa)
+    if abs(log_ratio) < np.log(2.0):
+        # Avoid cancellation of nearly equal logarithms of large scales.
+        log_ratio = np.log1p((sb - sa) / sa)
+    # G_t = V diag(exp(log(sa) + t*(log(sb/sa) + log(lambda)))) V.T,
+    # with V = A0**(1/2) U. Never materialize C**t or the scalar
+    # endpoint factor in isolation: either can be outside float64 range.
+    V = root @ vecs
+    col_scale = np.max(np.abs(V), axis=0)
+    if np.any(col_scale == 0.0) or not np.all(np.isfinite(col_scale)):
+        raise ValueError("SPD geodesic result is not numerically representable")
+    V = V / col_scale
+    with np.errstate(over="ignore", under="ignore", invalid="ignore"):
+        if 0.0 <= t <= 1.0:
+            # Keep the bounded shape term separate from the endpoint-scale
+            # cancellation during interpolation (e.g. 1e-308 to 1e308).
+            log_scale = (1.0 - t) * np.log(sa) + t * np.log(sb)
+            log_weights = log_scale + t * log_vals
+        else:
+            # For extrapolation combine the ratio with each shape eigenvalue
+            # before multiplication by t; the two terms can cancel.
+            log_weights = np.log(sa) + t * (log_vals + log_ratio)
+        log_weights = log_weights + 2.0 * np.log(col_scale)
+        if not np.all(np.isfinite(log_weights)):
+            raise ValueError("SPD geodesic result is not numerically representable")
+        shift = float(np.max(log_weights))
+        weights = np.exp(log_weights - shift)
+        if np.any(weights == 0.0):
+            raise ValueError("SPD geodesic result is not numerically representable as SPD")
+        scaled = (V * weights) @ V.T
+        out = _scale_by_log(_finite_symmetric_result(scaled, name="scaled SPD geodesic"), shift)
+    return _spd_result(out, name="SPD geodesic result")
+
+
 def spd_geodesic(A: np.ndarray, B: np.ndarray, t: float) -> np.ndarray:
     """Affine-invariant geodesic between two SPD matrices.
 
@@ -335,34 +375,42 @@ def spd_geodesic(A: np.ndarray, B: np.ndarray, t: float) -> np.ndarray:
     A, B : array-like of shape (p, p)
         SPD endpoint matrices.
     t : float
-        Geodesic parameter.  ``t=0`` returns ``A`` and ``t=1`` returns ``B``.
+        Finite real geodesic parameter. ``t=0`` returns ``A`` and ``t=1``
+        returns ``B``. Extrapolation is permitted if the result is numerically
+        representable as SPD.
     """
     A = _require_spd(A, name="A")
     B = _require_spd(B, name="B")
     if A.shape != B.shape:
         raise ValueError("A and B must have the same shape")
     t = float(_real_scalar(t, name="t"))
+    if t == 0.0 or np.array_equal(A, B):
+        # The constant geodesic needs no eigensolve (especially for large t).
+        return A
+    if t == 1.0:
+        return B
     sa, sb = _endpoint_scales(A, B)
-    if _extreme_scale_ratio(sa, sb):
-        # A = sa*A0, B = sb*B0. The geodesic separates into the shape
-        # geodesic times sa**(1-t)*sb**t; never form the extreme ratio.
-        if t == 0.0:
-            return A
-        if t == 1.0:
-            return B
-        A0, B0 = A / sa, B / sb
-        root = spd_power(A0, 0.5)
-        C = _congruence(spd_power(A0, -0.5), B0)
-        with np.errstate(over="ignore", under="ignore", invalid="ignore"):
-            out = root @ spd_power(C, t) @ root
-            log_scale = (1.0 - t) * np.log(sa) + t * np.log(sb)
-        out = _scale_by_log(_finite_symmetric_result(out, name="scaled SPD geodesic"), log_scale)
-    else:
-        root = spd_power(A, 0.5)
-        C = _congruence(spd_power(A, -0.5), B)
-        with np.errstate(over="ignore", under="ignore", invalid="ignore"):
-            out = root @ spd_power(C, t) @ root
-    return _spd_result(out, name="SPD geodesic result")
+    if not _extreme_scale_ratio(sa, sb):
+        # Keep the existing ordinary-scale path and its arithmetic. Screen
+        # extrapolations before powering: even a nonzero subnormal intermediate
+        # can lose accuracy that final scaling cannot recover.
+        try:
+            root = spd_power(A, 0.5)
+            C = _congruence(spd_power(A, -0.5), B)
+            safe = True
+            if t < 0.0 or t > 1.0:
+                log_vals, _ = _log_eigenpairs(C, name="A^{-1/2} B A^{-1/2}")
+                with np.errstate(over="ignore", invalid="ignore"):
+                    safe = bool(np.all(np.abs(t * log_vals) <= np.log(1e150)))
+            if safe:
+                with np.errstate(over="ignore", under="ignore", invalid="ignore"):
+                    out = root @ spd_power(C, t) @ root
+                return _spd_result(out, name="SPD geodesic result")
+        except (ValueError, np.linalg.LinAlgError):
+            # External inputs have already been validated. An intermediate
+            # range failure is not proof that the final result is impossible.
+            pass
+    return _scaled_geodesic(A, B, t, sa, sb)
 
 
 def _center_data(X: np.ndarray, location: np.ndarray | None = None) -> np.ndarray:

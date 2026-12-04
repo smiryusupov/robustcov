@@ -134,3 +134,53 @@ def test_large_diagonal_does_not_erase_subnormal_off_diagonal_on_symmetrization(
     from robustcov.geometry import _as_square_matrix
     A = np.array([[1e308, np.nextafter(0., 1.)], [np.nextafter(0., 1.), 1e308]])
     np.testing.assert_array_equal(_as_square_matrix(A), A)
+
+
+# LS002 re-review: the final result, not an isolated spectral power, must be
+# representable. This is the exact scalar grid specified in the Codex review.
+_GEODESIC_EXPONENTS = [-308, -200, -100, 0, 100, 200, 308]
+_GEODESIC_PARAMETERS = [-3., -1., 0., .25, .5, 1., 2., 4.]
+_GEODESIC_GRID = [(a, b, t) for a in _GEODESIC_EXPONENTS
+                  for b in _GEODESIC_EXPONENTS for t in _GEODESIC_PARAMETERS
+                  if -300 <= (1-t)*a + t*b <= 300]
+
+
+@pytest.mark.parametrize("a,b,t", _GEODESIC_GRID)
+def test_geodesic_representable_extrapolation_grid(a, b, t):
+    I = np.eye(2)
+    expected_scale = 10.**((1-t)*a + t*b)
+    result = spd_geodesic(10.**a*I, 10.**b*I, t)
+    np.testing.assert_allclose(result / expected_scale, I, rtol=2e-12, atol=0.)
+    np.linalg.cholesky(result / expected_scale)
+
+
+@pytest.mark.parametrize("a,b,t", [(200, 100, 4.), (-200, -100, 4.),
+                                   (200, 100, -1.), (-200, -100, -1.)])
+def test_geodesic_scaled_noncommuting_extrapolation_and_reversal(a, b, t):
+    A0 = np.array([[2., .4], [.4, 1.]])
+    B0 = np.array([[1., -.2], [-.2, 1.5]])
+    # Independent reference: Cholesky congruence rather than symmetric root.
+    L = np.linalg.cholesky(A0)
+    Li = np.linalg.inv(L)
+    C = Li @ B0 @ Li.T
+    vals, U = np.linalg.eigh(C)
+    V = L @ U
+    expected = (V * vals**t) @ V.T
+    scale = 10.**((1-t)*a + t*b)
+    A, B = 10.**a*A0, 10.**b*B0
+    np.testing.assert_allclose(spd_geodesic(A, B, t)/scale, expected, rtol=2e-12)
+    np.testing.assert_allclose(spd_geodesic(B, A, 1-t)/scale, expected, rtol=2e-12)
+
+
+@pytest.mark.parametrize("t", [1e308, -1e308, 0., 1.])
+def test_geodesic_constant_endpoint_large_finite_parameter(t):
+    A = np.array([[2., .4], [.4, 1.]])
+    np.testing.assert_array_equal(spd_geodesic(A, A, t), A)
+    np.testing.assert_array_equal(spd_geodesic(2*np.eye(2), 2*np.eye(2), t), 2*np.eye(2))
+
+
+@pytest.mark.parametrize("a,b,t", [(200, 100, 6.), (-200, -100, 6.),
+                                    (200, 100, -3.), (-200, -100, -3.)])
+def test_geodesic_rejects_genuinely_unrepresentable_final_scale(a, b, t):
+    with pytest.raises(ValueError, match="representable"):
+        spd_geodesic(10.**a*np.eye(2), 10.**b*np.eye(2), t)
