@@ -6,15 +6,25 @@ published through short-lived OpenID Connect credentials.
 
 ## Windows release validation scope
 
-For this release candidate, Windows x64 validation targets the GitHub Actions
+For the 0.3.0 release, Windows x64 validation targets the GitHub Actions
 `windows-latest` runner and its release-CI CPython 3.12, 3.13, and 3.14
 interpreters. The candidate build uses the installed MSVC 14.29 v142 toolset
 and matching signed Microsoft redistributables. CI checks the actual toolset,
 wheel contents, and loaded runtime versions. A successful Windows-only run and
-combined release-candidate run are required before claiming that scope has
+combined stable distribution run are required before claiming that scope has
 been validated; historical CPython patch releases and other Windows environments
 are not certified by these runs. The compiler/import-library combination must
 be reviewed against Microsoft's documented linking restrictions.
+
+## Stable release evidence
+
+The 0.3.0 version declarations change the authenticated source-tree digest.
+Fresh evidence is generated under `docs/_static/release_evidence/stable-0.3.0/`
+from the committed version-promotion source. The prior 0.3.0rc1 manifest is
+preserved at `docs/_static/release_evidence/history/release_evidence-0.3.0rc1.json`;
+its referenced artifacts and historical certification records remain unchanged.
+Fresh quick-profile measurements describe this generation run and do not replace
+the registered FastMCD performance result or imply a new performance guarantee.
 
 ## One-time publishing setup
 
@@ -143,7 +153,7 @@ git add docs/_static/external_results docs/_generated docs/external_results
 git commit -m "Publish reviewed C-MAPSS FD004 snapshot"
 ```
 
-## Local release-candidate checks
+## Local release checks
 
 Start from a clean checkout and isolated environment:
 

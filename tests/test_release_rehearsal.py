@@ -109,7 +109,7 @@ def test_installed_smoke_helper_has_no_source_tree_import_side_effects() -> None
     assert "--forbid-root" in completed.stdout
 
 
-def test_public_api_manifest_uses_release_candidate_version() -> None:
+def test_public_api_manifest_uses_release_version() -> None:
     payload = json.loads((ROOT / "robustcov/_public_api.json").read_text(encoding="utf-8"))
     assert payload["package_version"] == "0.3.0"
 
