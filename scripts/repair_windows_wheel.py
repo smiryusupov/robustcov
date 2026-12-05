@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -20,16 +21,32 @@ DLLS = {'msvcp140.dll': 'CRT', 'vcruntime140.dll': 'CRT',
         'vcruntime140_1.dll': 'CRT', 'vcomp140.dll': 'OpenMP'}
 
 
+class SignatureInfrastructureError(RuntimeError):
+    """The Windows signature-checking infrastructure could not run safely."""
+
+
+class RuntimeRejection(ValueError):
+    """A runtime candidate failed an explicit validation requirement."""
+
+
+class InvalidSignature(RuntimeRejection):
+    """Authenticode returned a status other than Valid."""
+
+
+class UnexpectedSigner(RuntimeRejection):
+    """The signing certificate is not issued to the expected publisher."""
+
+
 def version_and_hash(path: Path, minimum: tuple[int, ...]) -> dict:
     data = path.read_bytes()
     if pe_header(data)[0] != 0x8664:
-        raise ValueError(f'not an AMD64 DLL: {path}')
+        raise RuntimeRejection(f'incorrect architecture: not an AMD64 DLL: {path}')
     versions = file_versions(data)
     if len(versions) != 1:
-        raise ValueError(f'missing or ambiguous version: {path}')
+        raise RuntimeRejection(f'missing or ambiguous version: {path}')
     version = next(iter(versions))
     if version[:len(minimum)] < minimum:
-        raise ValueError(f'runtime {path} version {version} older than linker {minimum}')
+        raise RuntimeRejection(f'incompatible runtime version: {path} version {version} older than toolset {minimum}')
     return {'path': str(path), 'version': version, 'sha256': hashlib.sha256(data).hexdigest()}
 
 
@@ -47,14 +64,71 @@ def registered_instances() -> list[Path]:
     return [Path(x['installationPath']).resolve() for x in instances if x.get('isComplete') and x.get('isLaunchable')]
 
 
+def system_powershell() -> Path:
+    root = os.environ.get('SystemRoot')
+    if not root:
+        raise SignatureInfrastructureError('signature-verification infrastructure failure: SystemRoot is missing')
+    executable = Path(root) / 'System32/WindowsPowerShell/v1.0/powershell.exe'
+    if not executable.is_file():
+        raise SignatureInfrastructureError(f'signature-verification infrastructure failure: system PowerShell missing: {executable}')
+    return executable
+
+
 def microsoft_signed(path: Path) -> bool:
-    command = ("$s=Get-AuthenticodeSignature -LiteralPath $env:ROBUSTCOV_VERIFY_DLL; "
-               "if ($s.Status -ne 'Valid' -or $null -eq $s.SignerCertificate -or "
-               "$s.SignerCertificate.Subject -notmatch 'O=Microsoft Corporation') { exit 1 }")
-    env = dict(os.environ, ROBUSTCOV_VERIFY_DLL=str(path))
-    powershell = Path(os.environ['SystemRoot']) / 'System32/WindowsPowerShell/v1.0/powershell.exe'
-    return subprocess.run([str(powershell), '-NoLogo', '-NoProfile', '-NonInteractive',
-                           '-Command', command], env=env, check=False).returncode == 0
+    """Verify through the system Windows PowerShell security module, fail closed."""
+    powershell = system_powershell()
+    command = (
+        "$ErrorActionPreference='Stop'; "
+        "$modulePath=Join-Path $PSHOME 'Modules\\Microsoft.PowerShell.Security\\Microsoft.PowerShell.Security.psd1'; "
+        "Import-Module -Name $modulePath -Force -ErrorAction Stop; "
+        "$null=Get-Command -Name Get-AuthenticodeSignature -Module Microsoft.PowerShell.Security -ErrorAction Stop; "
+        "$s=Get-AuthenticodeSignature -LiteralPath $env:ROBUSTCOV_VERIFY_DLL -ErrorAction Stop; "
+        "$subject=if ($null -eq $s.SignerCertificate) { '' } else { $s.SignerCertificate.Subject }; "
+        "@{Status=[string]$s.Status; Subject=[string]$subject; ModulePath=[string]$modulePath} | ConvertTo-Json -Compress"
+    )
+    # Windows environment names are case-insensitive. Remove every casing so
+    # Windows PowerShell constructs its own default PSModulePath on startup.
+    env = {key: value for key, value in os.environ.items() if key.upper() != 'PSMODULEPATH'}
+    env['ROBUSTCOV_VERIFY_DLL'] = str(path)
+    try:
+        completed = subprocess.run([str(powershell), '-NoLogo', '-NoProfile', '-NonInteractive',
+                                    '-Command', command], env=env, check=False,
+                                   capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise SignatureInfrastructureError(f'signature-verification infrastructure failure for {path}: {exc}') from exc
+    if completed.returncode != 0:
+        details = (completed.stderr or completed.stdout).strip()
+        raise SignatureInfrastructureError(
+            f'signature-verification infrastructure failure for {path}: '
+            f'PowerShell exited {completed.returncode}: {details}')
+    try:
+        result = json.loads(completed.stdout)
+        status, subject, module = result['Status'], result['Subject'], result['ModulePath']
+        if not all(isinstance(value, str) for value in (status, subject, module)) or not module:
+            raise ValueError('missing module or invalid fields')
+    except (ValueError, KeyError, TypeError) as exc:
+        raise SignatureInfrastructureError(
+            f'signature-verification infrastructure failure for {path}: invalid PowerShell response: {completed.stdout!r}') from exc
+    if status == 'UnknownError':
+        raise SignatureInfrastructureError(f'signature-verification infrastructure failure for {path}: Authenticode status {status}')
+    if status != 'Valid':
+        raise InvalidSignature(f'invalid signature: {path}: Authenticode status {status}')
+    if not re.search(r'(?:^|,\s*)O=Microsoft Corporation(?:\s*,|\s*$)', subject, flags=re.IGNORECASE):
+        raise UnexpectedSigner(f'unexpected signer: {path}: {subject!r}')
+    return True
+
+
+def signature_preflight() -> None:
+    """Verify the system executable and Security module before compilation."""
+    powershell = system_powershell()
+    try:
+        if not microsoft_signed(powershell):
+            raise InvalidSignature(f'invalid signature: {powershell}')
+    except RuntimeRejection as exc:
+        raise SignatureInfrastructureError(
+            f'signature-verification infrastructure failure: system PowerShell verification failed: {exc}') from exc
+    module = powershell.parent / 'Modules/Microsoft.PowerShell.Security/Microsoft.PowerShell.Security.psd1'
+    print(f'Authenticode preflight passed: system PowerShell {powershell}; security module {module}', flush=True)
 
 
 def discover(instances: list[Path], minimum: tuple[int, ...], signature=microsoft_signed) -> dict:
@@ -68,31 +142,50 @@ def discover(instances: list[Path], minimum: tuple[int, ...], signature=microsof
     for instance in instances:
         base = (instance / 'VC/Redist/MSVC').resolve()
         if not base.is_relative_to(instance.resolve()) or not base.is_dir():
+            print(f'runtime discovery rejected: missing or untrusted redistributable directory: {base}', flush=True)
             continue
-        for redist in base.iterdir():
+        for redist in sorted(base.iterdir()):
             if not redist.is_dir():
                 continue
             try:
                 redist_version = tuple(int(x) for x in redist.name.split('.'))
             except ValueError:
+                print(f'runtime discovery rejected: invalid redistributable directory version: {redist}', flush=True)
                 continue
             x64 = redist / 'x64'
             crt_dirs = sorted(x64.glob('Microsoft.VC*.CRT'))
             omp_dirs = sorted(x64.glob('Microsoft.VC*.OpenMP'))
+            if not crt_dirs or not omp_dirs:
+                print(f'runtime discovery rejected: missing CRT or OpenMP directory under {x64}', flush=True)
             for crt in crt_dirs:
                 for omp in omp_dirs:
                     paths = {name: (crt if kind == 'CRT' else omp) / name for name, kind in DLLS.items()}
-                    try:
-                        if any(not p.is_file() or not p.resolve().is_relative_to(base) for p in paths.values()):
+                    records = {}
+                    rejected = False
+                    for name, path in paths.items():
+                        print(f'runtime candidate: {path}', flush=True)
+                        if not path.is_file():
+                            print(f'runtime candidate rejected: missing runtime file: {path}', flush=True)
+                            rejected = True
                             continue
-                        records = {name: version_and_hash(path.resolve(), minimum) for name, path in paths.items()}
-                        if any(not signature(path.resolve()) for path in paths.values()):
+                        resolved = path.resolve()
+                        if not resolved.is_relative_to(base):
+                            print(f'runtime candidate rejected: unexpected provenance: {path} resolves to {resolved}', flush=True)
+                            rejected = True
                             continue
-                    except (OSError, ValueError):
-                        continue
-                    candidates.append((redist_version, str(instance), str(crt), str(omp), records))
+                        try:
+                            record = version_and_hash(resolved, minimum)
+                            print(f'runtime candidate version and hash: {json.dumps(record)}', flush=True)
+                            if not signature(resolved):
+                                raise InvalidSignature(f'invalid signature: {resolved}')
+                            records[name] = record
+                        except (RuntimeRejection, OSError, ValueError) as exc:
+                            print(f'runtime candidate rejected: {exc}', flush=True)
+                            rejected = True
+                    if not rejected:
+                        candidates.append((redist_version, str(instance), str(crt), str(omp), records))
     if not candidates:
-        raise ValueError(f'no complete signed Microsoft x64 redistributable set compatible with linker {minimum}')
+        raise ValueError(f'no complete compatible Microsoft x64 redistributable set for toolset {minimum}; see candidate rejection reasons above')
     _, instance, crt, omp, records = max(candidates, key=lambda x: (x[0], x[1], x[2], x[3]))
     return {'instance': instance, 'crt': crt, 'openmp': omp, 'dlls': records}
 
@@ -157,6 +250,9 @@ def repair(wheel: Path, dest: Path) -> dict:
 
 
 def main() -> int:
+    if sys.argv[1:] == ['--preflight']:
+        signature_preflight()
+        return 0
     if len(sys.argv) != 3:
         raise SystemExit('usage: repair_windows_wheel.py WHEEL DESTINATION')
     repair(Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve())

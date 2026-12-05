@@ -71,7 +71,7 @@ def test_discover_official_complete_tree(tmp_path, monkeypatch):
 
 
 @pytest.mark.parametrize('defect', ['old', 'missing', 'arch', 'signature', 'outside'])
-def test_discovery_fails_closed(tmp_path, monkeypatch, defect):
+def test_discovery_fails_closed(tmp_path, monkeypatch, capsys, defect):
     module = load_script('repair_windows_wheel', monkeypatch)
     crt, omp = redist_tree(tmp_path)
     target = crt / 'msvcp140.dll'
@@ -95,8 +95,12 @@ def test_discovery_fails_closed(tmp_path, monkeypatch, defect):
                 return original_resolve(other, *args, **kwargs)
             return original_resolve(path, *args, **kwargs)
         monkeypatch.setattr(Path, 'resolve', resolve_outside)
-    with pytest.raises(ValueError, match='no complete signed Microsoft'):
+    with pytest.raises(ValueError, match='no complete compatible Microsoft'):
         module.discover([tmp_path], (14, 52), signature=signature)
+    expected = {'old': 'incompatible runtime version', 'missing': 'missing runtime file',
+                'arch': 'incorrect architecture', 'signature': 'invalid signature',
+                'outside': 'unexpected provenance'}
+    assert expected[defect] in capsys.readouterr().out
 
 
 def test_repair_failure_propagates(tmp_path, monkeypatch):
@@ -187,7 +191,7 @@ def test_rejects_unexpected_transitive_import():
 def test_rejects_runtime_with_older_build_number(tmp_path, monkeypatch):
     module = load_script('repair_windows_wheel', monkeypatch)
     redist_tree(tmp_path, version=(14, 52, 100, 0))
-    with pytest.raises(ValueError, match='no complete signed Microsoft'):
+    with pytest.raises(ValueError, match='no complete compatible Microsoft'):
         module.discover([tmp_path], (14, 52, 200), signature=lambda path: True)
 
 
@@ -222,3 +226,79 @@ def test_loaded_vcruntime_provenance_and_version(tmp_path, monkeypatch):
     monkeypatch.setattr(module, 'microsoft_signed', lambda path: False)
     with pytest.raises(ValueError, match='not signed by Microsoft'):
         module.validate(paths, site / 'robustcov', (14, 52, 100))
+
+
+def test_signature_subprocess_environment_isolated(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    module = load_script('repair_windows_wheel', monkeypatch)
+    exe = tmp_path / 'powershell.exe'
+    monkeypatch.setattr(module, 'system_powershell', lambda: exe)
+    monkeypatch.setenv('PSModulePath', 'incompatible-pwsh7-modules')
+    monkeypatch.setenv('psmodulepath', 'also-incompatible')
+    captured = {}
+    def run(args, **kwargs):
+        captured['args'] = args
+        captured.update(kwargs)
+        return SimpleNamespace(returncode=0, stdout='{"Status":"Valid","Subject":"CN=Microsoft, O=Microsoft Corporation, C=US","ModulePath":"system-manifest"}', stderr='')
+    monkeypatch.setattr(module.subprocess, 'run', run)
+    assert module.microsoft_signed(tmp_path / 'msvcp140.dll')
+    assert not any(key.upper() == 'PSMODULEPATH' for key in captured['env'])
+    assert captured['env']['ROBUSTCOV_VERIFY_DLL'] == str(tmp_path / 'msvcp140.dll')
+    assert captured['args'][0] == str(exe)
+    assert '-NoProfile' in captured['args'] and '-NonInteractive' in captured['args']
+    command = captured['args'][-1]
+    assert 'Import-Module' in command and 'Microsoft.PowerShell.Security.psd1' in command
+    assert "$ErrorActionPreference='Stop'" in command and '-ErrorAction Stop' in command
+    assert captured['timeout'] == 30
+
+
+@pytest.mark.parametrize(('stdout', 'error'), [
+    ('{"Status":"NotSigned","Subject":"","ModulePath":"system"}', 'InvalidSignature'),
+    ('{"Status":"Valid","Subject":"CN=Impostor, O=Other, C=US","ModulePath":"system"}', 'UnexpectedSigner'),
+    ('not-json', 'SignatureInfrastructureError'),
+    ('{"Status":"UnknownError","Subject":"","ModulePath":"system"}', 'SignatureInfrastructureError'),
+])
+def test_signature_failures_are_distinct(tmp_path, monkeypatch, stdout, error):
+    from types import SimpleNamespace
+    module = load_script('repair_windows_wheel', monkeypatch)
+    monkeypatch.setattr(module, 'system_powershell', lambda: tmp_path / 'powershell.exe')
+    monkeypatch.setattr(module.subprocess, 'run', lambda *args, **kwargs: SimpleNamespace(returncode=0, stdout=stdout, stderr=''))
+    with pytest.raises(getattr(module, error)):
+        module.microsoft_signed(tmp_path / 'runtime.dll')
+
+
+def test_module_loading_error_is_infrastructure_failure(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    module = load_script('repair_windows_wheel', monkeypatch)
+    redist_tree(tmp_path)
+    monkeypatch.setattr(module, 'system_powershell', lambda: tmp_path / 'powershell.exe')
+    monkeypatch.setattr(module.subprocess, 'run', lambda *args, **kwargs: SimpleNamespace(returncode=1, stdout='', stderr='Import-Module failed'))
+    with pytest.raises(module.SignatureInfrastructureError, match='Import-Module failed'):
+        module.discover([tmp_path], (14, 52), signature=module.microsoft_signed)
+
+
+def test_missing_system_powershell_is_infrastructure_failure(tmp_path, monkeypatch):
+    module = load_script('repair_windows_wheel', monkeypatch)
+    monkeypatch.setenv('SystemRoot', str(tmp_path))
+    with pytest.raises(module.SignatureInfrastructureError, match='system PowerShell missing'):
+        module.signature_preflight()
+
+
+def test_preflight_executes_authenticode_check(tmp_path, monkeypatch, capsys):
+    module = load_script('repair_windows_wheel', monkeypatch)
+    exe = tmp_path / 'powershell.exe'
+    monkeypatch.setattr(module, 'system_powershell', lambda: exe)
+    checked = []
+    monkeypatch.setattr(module, 'microsoft_signed', lambda path: checked.append(path) or True)
+    module.signature_preflight()
+    assert checked == [exe]
+    assert 'Authenticode preflight passed' in capsys.readouterr().out
+
+
+def test_preflight_rejects_unsigned_executable(tmp_path, monkeypatch):
+    module = load_script('repair_windows_wheel', monkeypatch)
+    exe = tmp_path / 'powershell.exe'
+    monkeypatch.setattr(module, 'system_powershell', lambda: exe)
+    monkeypatch.setattr(module, 'microsoft_signed', lambda path: False)
+    with pytest.raises(module.SignatureInfrastructureError, match='system PowerShell verification failed'):
+        module.signature_preflight()

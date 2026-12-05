@@ -123,6 +123,10 @@ jobs:
         if: matrix.os == 'windows-latest'
         run: python scripts/configure_windows_toolchain.py
 
+      - name: Preflight Windows Authenticode verification
+        if: matrix.os == 'windows-latest'
+        run: python scripts/repair_windows_wheel.py --preflight
+
       - name: Build and verify Windows wheels
         if: matrix.os == 'windows-latest'
         shell: pwsh
