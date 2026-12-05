@@ -302,3 +302,66 @@ def test_preflight_rejects_unsigned_executable(tmp_path, monkeypatch):
     monkeypatch.setattr(module, 'microsoft_signed', lambda path: False)
     with pytest.raises(module.SignatureInfrastructureError, match='system PowerShell verification failed'):
         module.signature_preflight()
+
+
+def test_cpython_package_inventory_and_hash_pinning(tmp_path, monkeypatch):
+    import hashlib
+    module = load_script('windows_runtime_inventory', monkeypatch)
+    package = tmp_path / 'python.3.12.0.nupkg'
+    with zipfile.ZipFile(package, 'w') as archive:
+        archive.writestr('tools/vcruntime140.dll', pe(runtime=(14, 34, 31938, 0)))
+        archive.writestr('tools/vcruntime140_1.dll', pe(runtime=(14, 34, 31938, 0)))
+        archive.writestr('tools/include/Python.h', 'header')
+        archive.writestr('tools/libs/python312.lib', 'import library')
+    digest = hashlib.sha256(package.read_bytes()).hexdigest()
+    result = module.package_report(package, '3.12.0', digest)
+    assert result['runtimes']['vcruntime140.dll']['version'] == (14, 34, 31938, 0)
+    assert module.compatible_by_version((14, 34, 31933), result)
+    assert not module.compatible_by_version((14, 40, 1), result)
+    with pytest.raises(ValueError, match='SHA256 mismatch'):
+        module.package_report(package, '3.12.0', '0' * 64)
+
+
+def test_cpython_inventory_requires_both_runtime_dlls(tmp_path, monkeypatch):
+    import hashlib
+    module = load_script('windows_runtime_inventory', monkeypatch)
+    package = tmp_path / 'python.3.12.0.nupkg'
+    with zipfile.ZipFile(package, 'w') as archive:
+        archive.writestr('tools/vcruntime140.dll', pe(runtime=(14, 34, 31938, 0)))
+    with pytest.raises(ValueError, match='missing or ambiguous vcruntime140_1.dll'):
+        module.package_report(package, '3.12.0', hashlib.sha256(package.read_bytes()).hexdigest())
+
+
+def test_inventory_requires_real_compiler_and_linker(tmp_path, monkeypatch):
+    module = load_script('windows_runtime_inventory', monkeypatch)
+    binary = tmp_path / 'VC/Tools/MSVC/14.34.31933/bin/Hostx64/x64'
+    binary.mkdir(parents=True)
+    (binary / 'cl.exe').write_bytes(pe(runtime=(19, 34, 31933, 0)))
+    assert module.toolset_inventory([tmp_path]) == []
+    (binary / 'link.exe').write_bytes(pe(runtime=(14, 34, 31933, 0)))
+    inventory = module.toolset_inventory([tmp_path])
+    assert len(inventory) == 1 and inventory[0]['toolset'] == (14, 34, 31933)
+    assert not inventory[0]['redist_tree_exists']
+
+
+def test_link_probe_does_not_accept_compiler_fallback(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    module = load_script('windows_runtime_inventory', monkeypatch)
+    instance = tmp_path / 'vs'
+    vcvars = instance / 'VC/Auxiliary/Build/vcvarsall.bat'
+    vcvars.parent.mkdir(parents=True)
+    vcvars.write_text('fake')
+    package = tmp_path / 'python.3.12.0.nupkg'
+    with zipfile.ZipFile(package, 'w') as archive:
+        archive.writestr('tools/include/Python.h', 'header')
+        archive.writestr('tools/libs/python312.lib', 'library')
+    seen = []
+    def run(args, **kwargs):
+        command = args[-1]
+        assert '/std:c++17' in command and '/openmp' in command and 'python312.lib' in command
+        assert '{ n+=*x; }' in (Path(kwargs['cwd']) / 'probe.cpp').read_text()
+        seen.append(command)
+        return SimpleNamespace(returncode=0, stdout='C:\\unrelated\\cl.exe\n', stderr='')
+    monkeypatch.setattr(module.subprocess, 'run', run)
+    result = module.windows_link_probe(instance, (14, 34, 31933), package, '3.12.0', tmp_path)
+    assert result['status'] == 'failed' and not result['linker_path_observed'] and seen

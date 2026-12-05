@@ -1,0 +1,24 @@
+name: Windows runtime inventory (diagnostic only)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inventory:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Inventory CPython runtimes and installed toolchains
+        run: python scripts/windows_runtime_inventory.py --download --probe-link --out windows-runtime-inventory.json
+      - name: Upload diagnostic results
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-runtime-inventory
+          path: windows-runtime-inventory.json
+          if-no-files-found: error
