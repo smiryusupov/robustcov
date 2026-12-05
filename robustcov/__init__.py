@@ -237,7 +237,7 @@ __all__ = [
     "robust_matern_kernel",
 ]
 
-__version__ = "0.3.0rc1"
+__version__ = "0.3.0"
 
 from .features import FeatureGeometry, ClassConditionalFeatureGeometry
 from .pca import RobustScatterPCA, RobustPCA

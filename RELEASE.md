@@ -6,15 +6,25 @@ published through short-lived OpenID Connect credentials.
 
 ## Windows release validation scope
 
-For this release candidate, Windows x64 validation targets the GitHub Actions
+For the 0.3.0 release, Windows x64 validation targets the GitHub Actions
 `windows-latest` runner and its release-CI CPython 3.12, 3.13, and 3.14
 interpreters. The candidate build uses the installed MSVC 14.29 v142 toolset
 and matching signed Microsoft redistributables. CI checks the actual toolset,
 wheel contents, and loaded runtime versions. A successful Windows-only run and
-combined release-candidate run are required before claiming that scope has
+combined stable distribution run are required before claiming that scope has
 been validated; historical CPython patch releases and other Windows environments
 are not certified by these runs. The compiler/import-library combination must
 be reviewed against Microsoft's documented linking restrictions.
+
+## Stable release evidence
+
+The 0.3.0 version declarations change the authenticated source-tree digest.
+Fresh evidence is generated under `docs/_static/release_evidence/stable-0.3.0/`
+from the committed version-promotion source. The prior 0.3.0rc1 manifest is
+preserved at `docs/_static/release_evidence/history/release_evidence-0.3.0rc1.json`;
+its referenced artifacts and historical certification records remain unchanged.
+Fresh quick-profile measurements describe this generation run and do not replace
+the registered FastMCD performance result or imply a new performance guarantee.
 
 ## One-time publishing setup
 
@@ -40,7 +50,7 @@ Import the repository on Read the Docs; it uses `.readthedocs.yaml`.
 The release version is declared in four places and checked automatically:
 
 ```bash
-python scripts/check_release_version.py --expected 0.3.0rc1
+python scripts/check_release_version.py --expected 0.3.0
 ```
 
 Before generating public benchmark snapshots, commit the implementation so the
@@ -143,14 +153,14 @@ git add docs/_static/external_results docs/_generated docs/external_results
 git commit -m "Publish reviewed C-MAPSS FD004 snapshot"
 ```
 
-## Local release-candidate checks
+## Local release checks
 
 Start from a clean checkout and isolated environment:
 
 ```bash
 python -m pip install -U pip
 python -m pip install -e ".[dev,docs,examples]"
-python scripts/check_release_version.py --require-prerelease
+python scripts/check_release_version.py --expected 0.3.0
 python scripts/release_check.py --release-candidate
 python -m compileall -q robustcov tests examples benchmarks docs scripts
 ```
@@ -232,18 +242,18 @@ The workflow:
 5. installs the package outside the checkout; and
 6. runs covariance, PCA, PCP, conformal-calibration, and native smoke tests.
 
-Do not reuse the same version for repeated TestPyPI uploads. Increment the
-pre-release serial, for example from `0.2.0rc1` to `0.2.0rc2`, when a rehearsal must be
-repeated after publication.
+TestPyPI does not permit a previously uploaded distribution filename to be
+reused. If a stable-version rehearsal must be repeated after upload, stop and
+obtain a separate release decision; do not silently change the version.
 
 ## Production tag and publish
 
 After the TestPyPI rehearsal succeeds and all required CI jobs are green:
 
 ```bash
-python scripts/check_release_version.py --tag v0.3.0rc1
-git tag -a v0.3.0rc1 -m "robustcov 0.3.0rc1"
-git push origin v0.3.0rc1
+python scripts/check_release_version.py --tag v0.3.0
+git tag -a v0.3.0 -m "robustcov 0.3.0"
+git push origin v0.3.0
 ```
 
 The tag-triggered workflow verifies that the tag matches the package version,

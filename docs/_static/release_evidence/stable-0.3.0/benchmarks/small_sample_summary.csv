@@ -1,0 +1,17 @@
+method,appearances,eligible,successes,failures,not_applicable,success_rate,win_rate,mean_rank,median_error,mean_error,median_seconds
+robustcov RobustScatterSelector,8,8,8,0,0,1.0000,0.7500,1.8750,0.5907,0.6659,0.028907
+robustcov RegularizedCauchy,8,8,8,0,0,1.0000,0.2500,2.1250,0.5950,0.6808,0.003897
+robustcov RegularizedTyler,8,8,8,0,0,1.0000,0.1250,3.3750,0.6322,0.7340,0.005138
+robustcov KLRegularizedTyler,8,8,8,0,0,1.0000,0.1250,4.3750,0.6322,0.7340,0.005219
+robustcov WieselTyler,8,8,8,0,0,1.0000,0.1250,5.3750,0.6322,0.7340,0.005203
+robustcov StudentT(df=3),8,8,8,0,0,1.0000,0.0000,5.8750,0.6921,0.7980,0.004474
+robustcov HellingerTyler (experimental),8,8,8,0,0,1.0000,0.0000,6.6250,0.8765,0.8910,0.022873
+sklearn MinCovDet,4,4,4,0,4,1.0000,0.2500,7.7500,0.8233,1.1903,0.011322
+robustcov FastMCD,4,4,4,0,4,1.0000,0.0000,8.0000,0.8694,0.9541,0.008807
+robustcov MRCD,8,8,8,0,0,1.0000,0.0000,8.7500,1.1781,1.3860,0.008830
+robustcov TylerShape,6,6,6,0,2,1.0000,0.0000,9.5000,1.2331,1.3396,0.001465
+sklearn LedoitWolf,8,8,8,0,0,1.0000,0.0000,11.1250,12.2731,5180.6405,0.000340
+robustcov DetS,2,2,2,0,6,1.0000,0.0000,12.0000,1.7749,1.7749,0.045368
+sklearn OAS,8,8,8,0,0,1.0000,0.0000,12.2500,35.8706,27555.1045,0.000255
+robustcov DetMM,2,2,2,0,6,1.0000,0.0000,13.0000,1.9137,1.9137,0.087027
+sklearn Empirical,8,8,8,0,0,1.0000,0.0000,13.2500,39.2676,28662.5294,0.000608

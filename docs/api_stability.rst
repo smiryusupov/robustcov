@@ -49,7 +49,7 @@ Stable
 
 Stable names are intended to remain available with recognizable constructor and
 fitted-attribute contracts. Changes follow the deprecation policy below. The
-0.3.0rc1 stable tier is limited to 17 canonical estimator interfaces exercised
+0.3.0 stable tier is limited to 17 canonical estimator interfaces exercised
 in Chapters 5--9 and the R2 studies (including explicitly identified nested
 estimators). Canonical names follow the method provenance registry, rather than
 Python class implementation names. Aliases, result classes, utility functions

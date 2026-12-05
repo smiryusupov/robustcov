@@ -162,10 +162,10 @@ def test_record_and_tag_validation(tmp_path):
     import hashlib
     import csv
     import io
-    wheel = tmp_path / 'robustcov-0.3.0rc1-cp314-cp314-win_amd64.whl'
+    wheel = tmp_path / 'robustcov-0.3.0-cp314-cp314-win_amd64.whl'
     metadata = b'Wheel-Version: 1.0\nTag: cp314-cp314-win_amd64\n'
-    record_name = 'robustcov-0.3.0rc1.dist-info/RECORD'
-    info_name = 'robustcov-0.3.0rc1.dist-info/WHEEL'
+    record_name = 'robustcov-0.3.0.dist-info/RECORD'
+    info_name = 'robustcov-0.3.0.dist-info/WHEEL'
     digest = base64.urlsafe_b64encode(hashlib.sha256(metadata).digest()).decode().rstrip('=')
     records = io.StringIO(newline='')
     writer = csv.writer(records)

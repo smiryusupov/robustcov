@@ -2,16 +2,19 @@
 
 ## Unreleased
 
+## 0.3.0
+
 ### Packaging
 
 - Include the tracked `.gitignore` in source distributions so the bundled source-readiness checks and their tests can run from an extracted archive. Keep the archive allowlist explicit and require this file in distribution validation.
+- Build Windows x64 wheels with the release CI MSVC v142 toolset and authenticated Microsoft redistributables. Verify wheel integrity and the native extension’s actual loaded dependencies; the tested Windows scope is the GitHub Actions `windows-latest` runner with release-CI CPython 3.12–3.14.
 
 ### API and optional integrations
 
 - Preserve all 127 top-level exports, six experimental exports and their stability classifications. Extend constructor/clone regression coverage to estimators exported only by the experimental namespace, and use the canonical log-Euclidean distance name in the geometry example while retaining its deprecated alias.
 - Reject mismatched SPD dimensions in `log_euclidean_distance` before subtraction, including through its deprecated compatibility wrapper. Valid-input arithmetic is unchanged; related SPD distance and geodesic functions retain their existing shape checks.
 - Correct GPyTorch RBF/Matérn batch-lengthscale broadcasting for full and diagonal covariance calls. Reject negative-infinity Matérn smoothness and unsupported per-feature ARD configurations, which could previously fail or produce nonsymmetric covariance matrices. Scalar lengthscales and one-dimensional configurations remain supported.
-- Add real SHAP/LIME explanation fidelity and GPyTorch kernel-value, gradient, state-roundtrip and exact-GP training regressions. Optional dependencies remain optional; no public export is removed and the package version is unchanged.
+- Add real SHAP/LIME explanation fidelity and GPyTorch kernel-value, gradient, state-roundtrip and exact-GP training regressions. Optional dependencies remain optional; no public export is removed.
 
 ### Portability and documentation
 
