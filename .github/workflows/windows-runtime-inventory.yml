@@ -2,6 +2,9 @@ name: Windows runtime inventory (diagnostic only)
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - diagnostics/rp002-r3-windows-runtime
 
 permissions:
   contents: read
@@ -15,10 +18,19 @@ jobs:
         with:
           python-version: '3.12'
       - name: Inventory CPython runtimes and installed toolchains
-        run: python scripts/windows_runtime_inventory.py --download --probe-link --out windows-runtime-inventory.json
+        shell: pwsh
+        run: |
+          "ImageOS=$env:ImageOS`nImageVersion=$env:ImageVersion`nRunnerOS=$env:RUNNER_OS`nRunnerArch=$env:RUNNER_ARCH" |
+            Set-Content -Encoding utf8 windows-runtime-inventory.log
+          python scripts/windows_runtime_inventory.py --download --probe-link --out windows-runtime-inventory.json 2>&1 |
+            Tee-Object -FilePath windows-runtime-inventory.log -Append
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Upload diagnostic results
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: windows-runtime-inventory
-          path: windows-runtime-inventory.json
+          path: |
+            windows-runtime-inventory.json
+            windows-runtime-inventory.log
           if-no-files-found: error
