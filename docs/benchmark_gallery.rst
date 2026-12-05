@@ -93,7 +93,7 @@ heavy-tail, and latent-structure gallery assets:
 
 This writes a standalone HTML report, Markdown report, CSV files, and plots.
 
-For the focused release-candidate snapshot covering FastMCD calibration and
+For the focused release snapshot covering FastMCD calibration and
 robust explanation references, run ``scripts/generate_release_evidence.py``.
 The command records package versions, thread settings, source-tree digest,
 commands, key results, and SHA-256 hashes in

@@ -160,7 +160,7 @@ Start from a clean checkout and isolated environment:
 ```bash
 python -m pip install -U pip
 python -m pip install -e ".[dev,docs,examples]"
-python scripts/check_release_version.py --require-prerelease
+python scripts/check_release_version.py --expected 0.3.0
 python scripts/release_check.py --release-candidate
 python -m compileall -q robustcov tests examples benchmarks docs scripts
 ```
@@ -242,9 +242,9 @@ The workflow:
 5. installs the package outside the checkout; and
 6. runs covariance, PCA, PCP, conformal-calibration, and native smoke tests.
 
-Do not reuse the same version for repeated TestPyPI uploads. Increment the
-pre-release serial, for example from `0.2.0rc1` to `0.2.0rc2`, when a rehearsal must be
-repeated after publication.
+TestPyPI does not permit a previously uploaded distribution filename to be
+reused. If a stable-version rehearsal must be repeated after upload, stop and
+obtain a separate release decision; do not silently change the version.
 
 ## Production tag and publish
 
