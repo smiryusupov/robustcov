@@ -152,6 +152,9 @@ def discover(instances: list[Path], minimum: tuple[int, ...], signature=microsof
             except ValueError:
                 print(f'runtime discovery rejected: invalid redistributable directory version: {redist}', flush=True)
                 continue
+            if redist_version[:2] != minimum[:2]:
+                print(f'runtime discovery skipped: {redist} does not match toolset family {minimum[:2]}', flush=True)
+                continue
             x64 = redist / 'x64'
             crt_dirs = sorted(x64.glob('Microsoft.VC*.CRT'))
             omp_dirs = sorted(x64.glob('Microsoft.VC*.OpenMP'))

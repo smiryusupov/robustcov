@@ -131,17 +131,17 @@ def test_loaded_runtime_rejects_unexpected_location(tmp_path, monkeypatch):
 
 def test_select_toolchain_from_registered_layout(tmp_path, monkeypatch):
     module = load_script('configure_windows_toolchain', monkeypatch)
-    default = tmp_path / 'VC/Auxiliary/Build/Microsoft.VCToolsVersion.default.txt'
-    default.parent.mkdir(parents=True)
-    default.write_text('14.52.37025\n')
-    bin_dir = tmp_path / 'VC/Tools/MSVC/14.52.37025/bin/Hostx64/x64'
-    bin_dir.mkdir(parents=True)
-    (bin_dir / 'cl.exe').touch()
-    (bin_dir / 'link.exe').touch()
+    root = tmp_path / 'VC/Tools/MSVC'
+    old = root / '14.29.30133/bin/Hostx64/x64'
+    newer = root / '14.52.37025/bin/Hostx64/x64'
+    for binary in (old, newer):
+        binary.mkdir(parents=True)
+        (binary / 'cl.exe').touch()
+        (binary / 'link.exe').touch()
     version, compiler, linker = module.choose(tmp_path)
-    assert version == '14.52.37025' and compiler.name == 'cl.exe' and linker.name == 'link.exe'
-    (bin_dir / 'link.exe').unlink()
-    with pytest.raises(ValueError, match='compiler/linker missing'):
+    assert version == '14.29.30133' and compiler == old / 'cl.exe' and linker == old / 'link.exe'
+    (old / 'link.exe').unlink()
+    with pytest.raises(ValueError, match='MSVC 14.29 x64 compiler/linker missing'):
         module.choose(tmp_path)
 
 
@@ -365,3 +365,42 @@ def test_link_probe_does_not_accept_compiler_fallback(tmp_path, monkeypatch):
     monkeypatch.setattr(module.subprocess, 'run', run)
     result = module.windows_link_probe(instance, (14, 34, 31933), package, '3.12.0', tmp_path)
     assert result['status'] == 'failed' and not result['linker_path_observed'] and seen
+
+
+def test_uses_matching_redistributable_instead_of_newer(tmp_path, monkeypatch):
+    module = load_script('repair_windows_wheel', monkeypatch)
+    redist_tree(tmp_path, version=(14, 52, 1, 0))
+    base = tmp_path / 'VC/Redist/MSVC/14.29.30133/x64'
+    crt = base / 'Microsoft.VC142.CRT'
+    omp = base / 'Microsoft.VC142.OpenMP'
+    crt.mkdir(parents=True)
+    omp.mkdir()
+    for name in ('msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll'):
+        (crt / name).write_bytes(pe(runtime=(14, 29, 30157, 0)))
+    (omp / 'vcomp140.dll').write_bytes(pe(runtime=(14, 29, 30157, 0)))
+    result = module.discover([tmp_path], (14, 29, 30133), signature=lambda path: True)
+    assert Path(result['crt']) == crt and Path(result['openmp']) == omp
+    assert result['dlls']['msvcp140.dll']['version'] == (14, 29, 30157, 0)
+
+
+def test_no_newer_redistributable_fallback(tmp_path, monkeypatch):
+    module = load_script('repair_windows_wheel', monkeypatch)
+    redist_tree(tmp_path, version=(14, 52, 1, 0))
+    with pytest.raises(ValueError, match='no complete compatible Microsoft'):
+        module.discover([tmp_path], (14, 29, 30133), signature=lambda path: True)
+
+
+def test_toolchain_sets_explicit_v142(tmp_path, monkeypatch):
+    module = load_script('configure_windows_toolchain', monkeypatch)
+    binary = tmp_path / 'VC/Tools/MSVC/14.29.30133/bin/Hostx64/x64'
+    binary.mkdir(parents=True)
+    (binary / 'cl.exe').touch()
+    (binary / 'link.exe').touch()
+    env_file = tmp_path / 'github-env'
+    monkeypatch.setattr(module.sys, 'platform', 'win32')
+    monkeypatch.setattr(module, 'registered_instances', lambda: [tmp_path])
+    monkeypatch.setenv('GITHUB_ENV', str(env_file))
+    module.main()
+    data = env_file.read_text()
+    assert 'CMAKE_GENERATOR_TOOLSET=v142,version=14.29.30133' in data
+    assert 'ROBUSTCOV_VS_TOOLSET=14.29.30133' in data
