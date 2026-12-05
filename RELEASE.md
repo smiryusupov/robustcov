@@ -4,6 +4,18 @@ RobustCov publishes CPython wheels for Python 3.12, 3.13, and 3.14 on Linux,
 Windows, and macOS. Release distributions are built once, checked, and then
 published through short-lived OpenID Connect credentials.
 
+## Windows release validation scope
+
+For this release candidate, Windows x64 validation targets the GitHub Actions
+`windows-latest` runner and its release-CI CPython 3.12, 3.13, and 3.14
+interpreters. The candidate build uses the installed MSVC 14.29 v142 toolset
+and matching signed Microsoft redistributables. CI checks the actual toolset,
+wheel contents, and loaded runtime versions. A successful Windows-only run and
+combined release-candidate run are required before claiming that scope has
+been validated; historical CPython patch releases and other Windows environments
+are not certified by these runs. The compiler/import-library combination must
+be reviewed against Microsoft's documented linking restrictions.
+
 ## One-time publishing setup
 
 Configure two Trusted Publishers for `.github/workflows/wheels.yml`:
