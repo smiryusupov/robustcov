@@ -125,8 +125,9 @@ def test_loaded_runtime_rejects_unexpected_location(tmp_path, monkeypatch):
     other = tmp_path / 'other' / 'msvcp140-abc.dll'
     other.parent.mkdir()
     other.write_bytes(pe(runtime=(14, 52, 1, 0)))
+    expected = {other.name: {'path': (tmp_path / 'site/robustcov.libs' / other.name).resolve(), 'sha256': 'irrelevant'}}
     with pytest.raises(ValueError, match='unexpected location'):
-        module.validate([other], tmp_path / 'site' / 'robustcov', (14, 52))
+        module.validate([other], tmp_path / 'site' / 'robustcov', (14, 52), expected)
 
 
 def test_select_toolchain_from_registered_layout(tmp_path, monkeypatch):
@@ -218,14 +219,16 @@ def test_loaded_vcruntime_provenance_and_version(tmp_path, monkeypatch):
              python_home / 'vcruntime140.dll', python_home / 'vcruntime140_1.dll']
     for path in paths:
         path.write_bytes(pe(runtime=(14, 52, 200, 0)))
-    assert len(module.validate(paths, site / 'robustcov', (14, 52, 100))) == 4
+    import hashlib
+    expected = {path.name: {'path': path.resolve(), 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()} for path in paths[:2]}
+    assert len(module.validate(paths, site / 'robustcov', (14, 52, 100), expected)['required_runtimes']) == 4
     paths[-1].write_bytes(pe(runtime=(14, 40, 100, 0)))
     with pytest.raises(ValueError, match='older than linker'):
-        module.validate(paths, site / 'robustcov', (14, 52, 100))
+        module.validate(paths, site / 'robustcov', (14, 52, 100), expected)
     paths[-1].write_bytes(pe(runtime=(14, 52, 200, 0)))
     monkeypatch.setattr(module, 'microsoft_signed', lambda path: False)
     with pytest.raises(ValueError, match='not signed by Microsoft'):
-        module.validate(paths, site / 'robustcov', (14, 52, 100))
+        module.validate(paths, site / 'robustcov', (14, 52, 100), expected)
 
 
 def test_signature_subprocess_environment_isolated(tmp_path, monkeypatch):
@@ -404,3 +407,99 @@ def test_toolchain_sets_explicit_v142(tmp_path, monkeypatch):
     data = env_file.read_text()
     assert 'CMAKE_GENERATOR_TOOLSET=v142,version=14.29.30133' in data
     assert 'ROBUSTCOV_VS_TOOLSET=14.29.30133' in data
+
+
+def loaded_runtime_fixture(tmp_path, monkeypatch):
+    import hashlib
+    module = load_script('windows_loaded_runtime', monkeypatch)
+    site = tmp_path / 'site'
+    package = site / 'robustcov'
+    package.mkdir(parents=True)
+    private = site / 'robustcov.libs'
+    private.mkdir()
+    python_home = tmp_path / 'python'
+    python_home.mkdir()
+    monkeypatch.setattr(module.sys, 'base_prefix', str(python_home))
+    monkeypatch.setenv('SystemRoot', str(tmp_path / 'windows'))
+    monkeypatch.setattr(module, 'microsoft_signed', lambda path: True)
+    own = [private / 'msvcp140-robust.dll', private / 'vcomp140-robust.dll']
+    shared = [python_home / 'vcruntime140.dll', python_home / 'vcruntime140_1.dll']
+    for path in own + shared:
+        path.write_bytes(pe(runtime=(14, 29, 30157, 0)))
+    expected = {path.name: {'path': path.resolve(), 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()} for path in own}
+    return module, site, package, own, shared, expected
+
+
+def test_exact_private_imports_allow_unrelated_third_party_runtimes(tmp_path, monkeypatch):
+    module, site, package, own, shared, expected = loaded_runtime_fixture(tmp_path, monkeypatch)
+    numpy = site / 'numpy.libs/msvcp140-numpy.dll'
+    scipy = site / 'scipy.libs/vcomp140-scipy.dll'
+    numpy.parent.mkdir()
+    scipy.parent.mkdir()
+    numpy.write_bytes(pe(runtime=(14, 42, 1, 0)))
+    scipy.write_bytes(pe(runtime=(14, 52, 1, 0)))
+    result = module.validate([numpy, own[0], scipy, *shared, own[1]], package, (14, 29, 30133), expected)
+    assert {Path(item['path']).name for item in result['required_runtimes']} == {p.name for p in own + shared}
+    assert {Path(item['path']).name for item in result['other_private_runtimes']} == {numpy.name, scipy.name}
+
+
+def test_missing_private_runtime_fails(tmp_path, monkeypatch):
+    module, site, package, own, shared, expected = loaded_runtime_fixture(tmp_path, monkeypatch)
+    with pytest.raises(ValueError, match='expected loaded runtimes absent'):
+        module.validate([own[0], *shared], package, (14, 29, 30133), expected)
+
+
+def test_exact_import_name_from_wrong_location_fails(tmp_path, monkeypatch):
+    module, site, package, own, shared, expected = loaded_runtime_fixture(tmp_path, monkeypatch)
+    other = site / 'numpy.libs' / own[0].name
+    other.parent.mkdir()
+    other.write_bytes(own[0].read_bytes())
+    with pytest.raises(ValueError, match='unexpected location'):
+        module.validate([other, own[1], *shared], package, (14, 29, 30133), expected)
+
+
+def test_loaded_private_hash_mismatch_fails(tmp_path, monkeypatch):
+    module, site, package, own, shared, expected = loaded_runtime_fixture(tmp_path, monkeypatch)
+    own[0].write_bytes(pe(runtime=(14, 29, 30158, 0)))
+    with pytest.raises(ValueError, match='loaded runtime hash mismatch'):
+        module.validate([*own, *shared], package, (14, 29, 30133), expected)
+
+
+def test_loaded_private_version_and_architecture_fail(tmp_path, monkeypatch):
+    import hashlib
+    module, site, package, own, shared, expected = loaded_runtime_fixture(tmp_path, monkeypatch)
+    own[0].write_bytes(pe(runtime=(14, 28, 1, 0)))
+    expected[own[0].name]['sha256'] = hashlib.sha256(own[0].read_bytes()).hexdigest()
+    with pytest.raises(ValueError, match='older than linker'):
+        module.validate([*own, *shared], package, (14, 29, 30133), expected)
+    data = pe(runtime=(14, 29, 30157, 0))
+    struct.pack_into('<H', data, 68, 0x14c)
+    own[0].write_bytes(data)
+    expected[own[0].name]['sha256'] = hashlib.sha256(data).hexdigest()
+    with pytest.raises(ValueError, match='invalid loaded runtime'):
+        module.validate([*own, *shared], package, (14, 29, 30133), expected)
+
+
+def test_expected_imports_and_installed_record_are_checked(tmp_path, monkeypatch):
+    import base64
+    import hashlib
+    from types import SimpleNamespace
+    module, site, package, own, shared, _ = loaded_runtime_fixture(tmp_path, monkeypatch)
+    native = package / '_robustcov_cpp.cp312-win_amd64.pyd'
+    native.write_bytes(pe())
+    class Entry:
+        def __init__(self, path):
+            self.name = path.relative_to(site).as_posix()
+            self.size = path.stat().st_size
+            value = base64.urlsafe_b64encode(hashlib.sha256(path.read_bytes()).digest()).decode().rstrip('=')
+            self.hash = SimpleNamespace(mode='sha256', value=value)
+        def as_posix(self):
+            return self.name
+    entries = [Entry(path) for path in [native, *own]]
+    dist = SimpleNamespace(files=entries, locate_file=lambda entry: site / entry.as_posix())
+    monkeypatch.setattr(module, 'pe_imports', lambda data: [p.name for p in own] + ['VCRUNTIME140.dll'])
+    expected = module.expected_private_runtimes(native, package, dist)
+    assert set(expected) == {p.name for p in own}
+    own[0].write_bytes(pe(runtime=(14, 29, 30158, 0)))
+    with pytest.raises(ValueError, match='RECORD hash or size mismatch'):
+        module.expected_private_runtimes(native, package, dist)
